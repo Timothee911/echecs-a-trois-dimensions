@@ -443,7 +443,7 @@ body.pzbig .acts{grid-template-columns:1fr 1fr}body.pzbig #hint{display:none}
   <div id="net-err"></div>
   <button class="hbtn txt back" id="net-back">Retour</button>
 </div></div>
-<script>window.SB_CONF={url:"",key:""};</script>
+<script>window.SB_CONF={url:"https://gpeuehflunscjwowkyma.supabase.co",key:"sb_publishable_u4Y9s0iCAMyfa_wTuZyexw_JxS9OLNa"};</script>
 <script src="peerjs.min.js"></script>
 <script>
 // hors ligne : installe le service worker (fichiers gardés sur l'appareil)
@@ -1024,7 +1024,7 @@ let SB=window.SB_CONF||{url:'',key:''};{const q=new URLSearchParams(location.sea
 const sbOn=()=>!!(SB.url&&SB.key);
 let sbSess=store.get('c3d-sb',null),sbMe=store.get('c3d-sbme',null),sbQ=store.get('c3d-sbq',[]),rankTab=store.get('c3d-rtab','world');
 async function sbFetch(path,opt={},auth=false){const h={apikey:SB.key,'Content-Type':'application/json',...(opt.headers||{})};
-  if(auth){const t=await sbToken();h.Authorization='Bearer '+t}else h.Authorization='Bearer '+SB.key;
+  if(auth){const t=await sbToken();h.Authorization='Bearer '+t}
   const r=await fetch(SB.url.replace(/\/$/,'')+path,{...opt,headers:h});const tx=await r.text();let j=null;try{j=tx?JSON.parse(tx):null}catch(e){}
   if(!r.ok){const e=new Error((j&&(j.message||j.msg||j.error_description))||('HTTP '+r.status));e.status=r.status;throw e}return {j,r}}
 async function sbToken(){const now=Date.now()/1000;
