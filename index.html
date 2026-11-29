@@ -292,6 +292,7 @@ body.pzbig .acts{grid-template-columns:1fr 1fr}body.pzbig #hint{display:none}
 .wnote{font-size:13px;color:var(--mut);margin:0 0 12px;line-height:1.5}
 .wempty{text-align:center;color:var(--mut);padding:34px 10px;font-size:14px;border:1px dashed var(--line);border-radius:16px}
 .werr{display:inline-block;margin-top:8px;font:600 12px ui-monospace,Menlo,monospace;color:var(--bad);word-break:break-word}
+.mini.me{background:color-mix(in srgb,var(--acc) 9%,transparent);margin:0 -10px;padding-left:10px;padding-right:10px;border-radius:10px}
 .wspin{display:inline-block;width:14px;height:14px;border:2px solid var(--acc);border-right-color:transparent;border-radius:50%;animation:spin 1s linear infinite;vertical-align:-2px;margin-right:8px}
 #offt{position:fixed;left:50%;top:calc(64px + env(safe-area-inset-top));transform:translate(-50%,-12px);background:#1b2430;color:#fff;font:600 13px Inter,system-ui,sans-serif;padding:9px 16px;border-radius:99px;box-shadow:0 10px 30px #0004;z-index:40;opacity:0;pointer-events:none;transition:.3s;white-space:nowrap}
 #offt.on{opacity:1;transform:translate(-50%,0)}
@@ -1046,7 +1047,7 @@ let sbBusy=false,sbLast=0;
 async function sbFlush(){if(!sbOn()||sbBusy||!sbQ.length||!navigator.onLine)return;sbBusy=true;sbLast=Date.now();
   try{await sbEnsure();
     while(sbQ.length){const g=sbQ[0];
-      try{const p=await sbRpc('report_game',{res:g.res,lvl:g.lvl,moves:g.moves});const old=sbMe?sbMe.elo:null;sbSetMe(p);
+      try{const p=await sbRpc('report_game',{res:g.res,lvl:g.lvl,moves:g.moves});const old=sbMe?sbMe.elo:null;sbSetMe(p);wAt=0;
         if(document.body.dataset.view=='play'){const d=p.elo-(old!==null?old:1200);toast('Classement mondial : '+p.elo+' ('+(d>=0?'+':'−')+Math.abs(d)+')')}sbErr=''}
       catch(e){sbErr=sbErr||String(e.message);if(String(e.message).includes('trop rapide')){sbBusy=false;setTimeout(sbFlush,16000);return}
         if(/partie trop courte|données invalides|pseudo invalide/.test(e.message)){/* refusée pour de bon : on l'oublie */}else throw e}
@@ -1073,6 +1074,27 @@ async function buildWorld(){const seq=++worldSeq,L=$('rank-list'),M=$('rank-me')
     const medal=['🥇','🥈','🥉'];
     L.innerHTML=rows.map((r,i)=>'<div class="rrow'+(r.id==my?' me':'')+'"><span class="n">'+(medal[i]||i+1)+'</span><div class="nm">'+esc(r.name)+(r.id==my?' (toi)':'')+'<small>'+r.games+' partie'+(r.games>1?'s':'')+' · '+r.wins+' victoire'+(r.wins>1?'s':'')+' · record '+r.best+'</small></div><span class="e">'+r.elo+'</span></div>').join('')}
   catch(e){if(seq!=worldSeq)return;L.innerHTML='<div class="wempty">Impossible de charger le classement pour l’instant.<br><small class="werr">'+esc(sbErr||'')+'</small><br><button class="wbtn" id="wretry" style="margin-top:12px">Réessayer</button></div>';$('wretry').onclick=buildWorld}}
+// carte « Classement » de l'accueil : ELO mondial (avec copie gardée pour le hors ligne)
+let wCache=store.get('c3d-wtop',null),wAt=0,wState='';
+function renderRankCard(){const el=$('c-rank');if(!el)return;
+  const medal=['🥇','🥈','🥉'];let pill='ELO MONDIAL',body='';
+  if(sbOn()&&wCache&&wCache.rows&&wCache.rows.length){
+    const my=sbSess&&sbSess.uid,top=wCache.rows.slice(0,3);
+    body=top.map((r,k)=>'<div class="mini'+(r.id==my?' me':'')+'"><span class="n">'+medal[k]+'</span><div class="nm">'+esc(r.name)+(r.id==my?' (toi)':'')+'</div><span class="e">'+r.elo+'</span></div>').join('');
+    if(!top.some(r=>r.id==my)){
+      if(sbMe&&sbMe.games)body+='<div class="mini me"><span class="n">'+(wCache.rk||'·')+'</span><div class="nm">'+esc(players.w.name)+' (toi)</div><span class="e">'+sbMe.elo+'</span></div>';
+      else body+='<p class="wnote" style="margin:10px 0 0">Joue une partie contre le bot pour entrer au classement mondial.</p>'}
+  }else if(sbOn()&&wState!='err'){pill='ELO MONDIAL';body='<div class="wempty" style="border:0;padding:26px 6px"><span class="wspin"></span>Chargement…</div>'}
+  else{pill='ELO LOCAL';body=rankRows().slice(0,3).map((r,k)=>'<div class="mini"><span class="n">'+(k+1)+'</span><div class="nm">'+esc(r.n)+(r.me?' (toi)':'')+'</div><span class="e">'+r.e+'</span></div>').join('')}
+  el.innerHTML='<div class="hd"><h3>Classement</h3><span class="pill">'+pill+'</span></div><div class="grow">'+body+'</div><button class="wbtn full" id="rk-go">Voir le classement</button>';
+  $('rk-go').onclick=()=>{rankTab='world';store.set('c3d-rtab','world');setView('rank')}}
+async function refreshWorld(force){if(!sbOn()||!navigator.onLine)return;if(!force&&Date.now()-wAt<60000)return;wAt=Date.now();
+  try{const rows=await sbTop();let rk=null;const my=sbSess&&sbSess.uid;rows.forEach((r,i)=>{if(r.id==my)rk=i+1});
+    if(!rk&&sbMe&&sbMe.games){try{rk=await sbRankOf(sbMe.elo)}catch(e){}}
+    wCache={rows:rows.slice(0,10),rk,at:Date.now()};store.set('c3d-wtop',wCache);wState='ok'}
+  catch(e){wState=wCache?'ok':'err'}
+  if(document.body.dataset.view=='home')renderRankCard()}
+addEventListener('online',()=>refreshWorld(true));
 function rankRows(){const me=players.w,rows=[{n:me.name,e:me.elo,sub:me.g+' partie(s) jouée(s)',me:true},{n:'Bot · Fort',e:BOT[3].e,sub:'Niveau fixe'},{n:'Bot · Moyen',e:BOT[2].e,sub:'Niveau fixe'},{n:'Bot · Facile',e:BOT[1].e,sub:'Niveau fixe'}];rows.sort((a,b)=>b.e-a.e);return rows}
 function buildRank(){
   const sg=$('rseg');sg.style.display=sbOn()?'':'none';const tab=sbOn()?rankTab:'local';
@@ -1106,9 +1128,7 @@ function buildHome(){
   $('pz-big').onclick=openBigPuzzle;
   $('pz-share').onclick=async e=>{const t='Échecs à trois dimensions · Puzzle n°'+n+(solvedToday?(z.first?' ✓ du premier coup':' ✓'):' : mat en un coup')+' '+location.origin+location.pathname;
     try{await navigator.clipboard.writeText(t);e.target.textContent='Copié'}catch(err){e.target.textContent='Copie impossible'}setTimeout(()=>e.target.textContent='Partager',1600)};
-  const rows=rankRows().slice(0,3);
-  $('c-rank').innerHTML='<div class="hd"><h3>Classement</h3><span class="pill">ELO LOCAL</span></div><div class="grow">'+rows.map((r,k)=>'<div class="mini"><span class="n">'+(k+1)+'</span><div class="nm">'+esc(r.n)+(r.me?' (toi)':'')+'</div><span class="e">'+r.e+'</span></div>').join('')+'</div><button class="wbtn full" id="rk-go">Voir le classement</button>';
-  $('rk-go').onclick=()=>setView('rank');
+  renderRankCard();refreshWorld();
   const gs=store.get('c3d-games',[]).slice(0,5);
   $('c-games').innerHTML='<div class="hd"><h3>Tes parties</h3></div>'+(gs.length?'<div class="grow">'+gs.map(g=>'<div class="mini"><div class="nm">'+esc(g.txt)+'<small>'+esc(g.opp)+' · '+g.d+' · '+g.n+' coups</small></div>'+(g.delta!==null?'<span class="dl '+(g.delta>0?'up':g.delta<0?'dn':'eq')+'">'+(g.delta>0?'+':g.delta<0?'−':'±')+Math.abs(g.delta)+'</span>':'')+'</div>').join('')+'</div>':'<p class="tx grow">Joue une partie pour la retrouver ici. Il n’y a pas de compte : tes parties et ton ELO restent dans ce navigateur.</p>')+'<button class="wbtn full pri" id="gm-go" style="margin-top:12px">Jouer une partie</button>';
   $('gm-go').onclick=()=>startMode(botOn()?botLvl:2)}
