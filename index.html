@@ -1042,8 +1042,8 @@ async function sbEnsure(){if(!sbOn())return null;if(sbMe&&sbSess&&sbSess.uid==sb
 
 // résultat d'une partie contre le bot : mis en file si hors ligne, envoyé dès que possible
 function sbReport(res,lvl,moves){if(!sbOn())return;sbQ.push({res,lvl,moves,at:Date.now()});store.set('c3d-sbq',sbQ);sbFlush()}
-let sbBusy=false;
-async function sbFlush(){if(!sbOn()||sbBusy||!sbQ.length||!navigator.onLine)return;sbBusy=true;
+let sbBusy=false,sbLast=0;
+async function sbFlush(){if(!sbOn()||sbBusy||!sbQ.length||!navigator.onLine)return;sbBusy=true;sbLast=Date.now();
   try{await sbEnsure();
     while(sbQ.length){const g=sbQ[0];
       try{const p=await sbRpc('report_game',{res:g.res,lvl:g.lvl,moves:g.moves});const old=sbMe?sbMe.elo:null;sbSetMe(p);
@@ -1063,9 +1063,10 @@ async function buildWorld(){const seq=++worldSeq,L=$('rank-list'),M=$('rank-me')
   const meCard=(rk)=>{const p=sbMe;M.innerHTML='<div class="wme"><div class="wav">♔</div><div class="wnm"><label>Ton pseudo</label><input id="wname" maxlength="16" value="'+esc(players.w.name)+'"></div><div class="wst"><b>'+(p&&p.games?p.elo:'—')+'</b><span>'+(p&&p.games?(rk?'Rang '+rk:'ELO mondial'):'Pas encore classé')+'</span></div></div>'+(sbQ.length?'<p class="wnote">⏳ '+sbQ.length+' partie(s) en attente d’envoi.'+(sbErr?'<br><span class="werr">'+esc(sbErr)+'</span>':'')+'</p>':'')+(!(p&&p.games)?'<p class="wnote">Joue une partie contre le bot pour entrer au classement mondial. Ton ELO mondial démarre à 1200 et est calculé par le serveur.</p>':'');
     const i=$('wname');i.onchange=i.oninput=()=>{const v=i.value.slice(0,16).trim();if(!v)return;players.w.name=v;store.set('c3d-players',players);$('nm-w').value=v;sbName(v)}};
   meCard(null);
+  if(sbQ.length&&!sbBusy&&Date.now()-sbLast>20000)sbFlush();
   if(!navigator.onLine){L.innerHTML='<div class="wempty">📡 Hors ligne : le classement mondial a besoin d’Internet.</div>';return}
   L.innerHTML='<div class="wempty"><span class="wspin"></span>Chargement du classement…</div>';
-  try{sbErr='';const rows=await sbTop();if(seq!=worldSeq)return;const my=sbSess&&sbSess.uid;let rk=null;
+  try{const rows=await sbTop();if(seq!=worldSeq)return;if(!sbQ.length)sbErr='';const my=sbSess&&sbSess.uid;let rk=null;
     rows.forEach((r,i)=>{if(r.id==my)rk=i+1});if(!rk&&sbMe&&sbMe.games){try{rk=await sbRankOf(sbMe.elo)}catch(e){}}
     if(seq!=worldSeq)return;meCard(rk);
     if(!rows.length){L.innerHTML='<div class="wempty">Personne n’est encore classé. Sois le premier !</div>';return}
