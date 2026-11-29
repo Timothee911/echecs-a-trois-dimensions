@@ -291,6 +291,7 @@ body.pzbig .acts{grid-template-columns:1fr 1fr}body.pzbig #hint{display:none}
 .wst{text-align:right}.wst b{display:block;font:800 26px ui-monospace,Menlo,monospace}.wst span{font-size:11.5px;opacity:.85}
 .wnote{font-size:13px;color:var(--mut);margin:0 0 12px;line-height:1.5}
 .wempty{text-align:center;color:var(--mut);padding:34px 10px;font-size:14px;border:1px dashed var(--line);border-radius:16px}
+.werr{display:inline-block;margin-top:8px;font:600 12px ui-monospace,Menlo,monospace;color:var(--bad);word-break:break-word}
 .wspin{display:inline-block;width:14px;height:14px;border:2px solid var(--acc);border-right-color:transparent;border-radius:50%;animation:spin 1s linear infinite;vertical-align:-2px;margin-right:8px}
 #offt{position:fixed;left:50%;top:calc(64px + env(safe-area-inset-top));transform:translate(-50%,-12px);background:#1b2430;color:#fff;font:600 13px Inter,system-ui,sans-serif;padding:9px 16px;border-radius:99px;box-shadow:0 10px 30px #0004;z-index:40;opacity:0;pointer-events:none;transition:.3s;white-space:nowrap}
 #offt.on{opacity:1;transform:translate(-50%,0)}
@@ -1023,7 +1024,9 @@ $('theme').onclick=()=>setTheme(document.documentElement.dataset.theme=='dark'?'
 let SB=window.SB_CONF||{url:'',key:''};{const q=new URLSearchParams(location.search).get('sb');if(q&&/^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(q))SB={url:q,key:'test'}}
 const sbOn=()=>!!(SB.url&&SB.key);
 let sbSess=store.get('c3d-sb',null),sbMe=store.get('c3d-sbme',null),sbQ=store.get('c3d-sbq',[]),rankTab=store.get('c3d-rtab','world');
-async function sbFetch(path,opt={},auth=false){const h={apikey:SB.key,'Content-Type':'application/json',...(opt.headers||{})};
+let sbErr='';
+async function sbFetch(path,opt={},auth=false){try{return await sbFetch0(path,opt,auth)}catch(e){sbErr=(e.status?'HTTP '+e.status+' · ':'')+(e.message||'erreur réseau');throw e}}
+async function sbFetch0(path,opt={},auth=false){const h={apikey:SB.key,'Content-Type':'application/json',...(opt.headers||{})};
   if(auth){const t=await sbToken();h.Authorization='Bearer '+t}
   const r=await fetch(SB.url.replace(/\/$/,'')+path,{...opt,headers:h});const tx=await r.text();let j=null;try{j=tx?JSON.parse(tx):null}catch(e){}
   if(!r.ok){const e=new Error((j&&(j.message||j.msg||j.error_description))||('HTTP '+r.status));e.status=r.status;throw e}return {j,r}}
@@ -1036,6 +1039,7 @@ async function sbRpc(fn,args){const {j}=await sbFetch('/rest/v1/rpc/'+fn,{method
 function sbSetMe(p){if(!p)return;sbMe=p;store.set('c3d-sbme',p)}
 async function sbEnsure(){if(!sbOn())return null;if(sbMe&&sbSess&&sbSess.uid==sbMe.id)return sbMe;
   try{const p=await sbRpc('set_name',{n:players.w.name||'Joueur'});sbSetMe(p);return p}catch(e){return null}}
+
 // résultat d'une partie contre le bot : mis en file si hors ligne, envoyé dès que possible
 function sbReport(res,lvl,moves){if(!sbOn())return;sbQ.push({res,lvl,moves,at:Date.now()});store.set('c3d-sbq',sbQ);sbFlush()}
 let sbBusy=false;
@@ -1043,11 +1047,11 @@ async function sbFlush(){if(!sbOn()||sbBusy||!sbQ.length||!navigator.onLine)retu
   try{await sbEnsure();
     while(sbQ.length){const g=sbQ[0];
       try{const p=await sbRpc('report_game',{res:g.res,lvl:g.lvl,moves:g.moves});const old=sbMe?sbMe.elo:null;sbSetMe(p);
-        if(old!==null&&document.body.dataset.view=='play'){const d=p.elo-old;toast('Classement mondial : '+p.elo+' ('+(d>=0?'+':'−')+Math.abs(d)+')')}}
-      catch(e){if(String(e.message).includes('trop rapide')){sbBusy=false;setTimeout(sbFlush,16000);return}
-        if(e.status>=400&&e.status<500&&!/JWT|token/i.test(e.message)){/* donnée refusée : on l'oublie */}else throw e}
+        if(document.body.dataset.view=='play'){const d=p.elo-(old!==null?old:1200);toast('Classement mondial : '+p.elo+' ('+(d>=0?'+':'−')+Math.abs(d)+')')}sbErr=''}
+      catch(e){sbErr=sbErr||String(e.message);if(String(e.message).includes('trop rapide')){sbBusy=false;setTimeout(sbFlush,16000);return}
+        if(/partie trop courte|données invalides|pseudo invalide/.test(e.message)){/* refusée pour de bon : on l'oublie */}else throw e}
       sbQ.shift();store.set('c3d-sbq',sbQ)}
-    if(document.body.dataset.view=='rank')buildRank()}catch(e){}
+    if(document.body.dataset.view=='rank')buildRank()}catch(e){sbErr=sbErr||String(e.message);if(document.body.dataset.view=='rank'&&rankTab=='world')buildRank()}
   sbBusy=false}
 addEventListener('online',()=>setTimeout(sbFlush,800));
 let sbNameT=0;function sbName(n){if(!sbOn())return;clearTimeout(sbNameT);sbNameT=setTimeout(async()=>{try{sbSetMe(await sbRpc('set_name',{n}))}catch(e){}},900)}
@@ -1056,18 +1060,18 @@ async function sbRankOf(elo){const {r}=await sbFetch('/rest/v1/players?select=id
 
 let worldSeq=0;
 async function buildWorld(){const seq=++worldSeq,L=$('rank-list'),M=$('rank-me');
-  const meCard=(rk)=>{const p=sbMe;M.innerHTML='<div class="wme"><div class="wav">♔</div><div class="wnm"><label>Ton pseudo</label><input id="wname" maxlength="16" value="'+esc(players.w.name)+'"></div><div class="wst"><b>'+(p&&p.games?p.elo:'—')+'</b><span>'+(p&&p.games?(rk?'Rang '+rk:'ELO mondial'):'Pas encore classé')+'</span></div></div>'+(sbQ.length?'<p class="wnote">⏳ '+sbQ.length+' partie(s) en attente d’envoi.</p>':'')+(!(p&&p.games)?'<p class="wnote">Joue une partie contre le bot pour entrer au classement mondial. Ton ELO mondial démarre à 1200 et est calculé par le serveur.</p>':'');
+  const meCard=(rk)=>{const p=sbMe;M.innerHTML='<div class="wme"><div class="wav">♔</div><div class="wnm"><label>Ton pseudo</label><input id="wname" maxlength="16" value="'+esc(players.w.name)+'"></div><div class="wst"><b>'+(p&&p.games?p.elo:'—')+'</b><span>'+(p&&p.games?(rk?'Rang '+rk:'ELO mondial'):'Pas encore classé')+'</span></div></div>'+(sbQ.length?'<p class="wnote">⏳ '+sbQ.length+' partie(s) en attente d’envoi.'+(sbErr?'<br><span class="werr">'+esc(sbErr)+'</span>':'')+'</p>':'')+(!(p&&p.games)?'<p class="wnote">Joue une partie contre le bot pour entrer au classement mondial. Ton ELO mondial démarre à 1200 et est calculé par le serveur.</p>':'');
     const i=$('wname');i.onchange=i.oninput=()=>{const v=i.value.slice(0,16).trim();if(!v)return;players.w.name=v;store.set('c3d-players',players);$('nm-w').value=v;sbName(v)}};
   meCard(null);
   if(!navigator.onLine){L.innerHTML='<div class="wempty">📡 Hors ligne : le classement mondial a besoin d’Internet.</div>';return}
   L.innerHTML='<div class="wempty"><span class="wspin"></span>Chargement du classement…</div>';
-  try{const rows=await sbTop();if(seq!=worldSeq)return;const my=sbSess&&sbSess.uid;let rk=null;
+  try{sbErr='';const rows=await sbTop();if(seq!=worldSeq)return;const my=sbSess&&sbSess.uid;let rk=null;
     rows.forEach((r,i)=>{if(r.id==my)rk=i+1});if(!rk&&sbMe&&sbMe.games){try{rk=await sbRankOf(sbMe.elo)}catch(e){}}
     if(seq!=worldSeq)return;meCard(rk);
     if(!rows.length){L.innerHTML='<div class="wempty">Personne n’est encore classé. Sois le premier !</div>';return}
     const medal=['🥇','🥈','🥉'];
     L.innerHTML=rows.map((r,i)=>'<div class="rrow'+(r.id==my?' me':'')+'"><span class="n">'+(medal[i]||i+1)+'</span><div class="nm">'+esc(r.name)+(r.id==my?' (toi)':'')+'<small>'+r.games+' partie'+(r.games>1?'s':'')+' · '+r.wins+' victoire'+(r.wins>1?'s':'')+' · record '+r.best+'</small></div><span class="e">'+r.elo+'</span></div>').join('')}
-  catch(e){if(seq!=worldSeq)return;L.innerHTML='<div class="wempty">Impossible de charger le classement pour l’instant.<br><button class="wbtn" id="wretry" style="margin-top:12px">Réessayer</button></div>';$('wretry').onclick=buildWorld}}
+  catch(e){if(seq!=worldSeq)return;L.innerHTML='<div class="wempty">Impossible de charger le classement pour l’instant.<br><small class="werr">'+esc(sbErr||'')+'</small><br><button class="wbtn" id="wretry" style="margin-top:12px">Réessayer</button></div>';$('wretry').onclick=buildWorld}}
 function rankRows(){const me=players.w,rows=[{n:me.name,e:me.elo,sub:me.g+' partie(s) jouée(s)',me:true},{n:'Bot · Fort',e:BOT[3].e,sub:'Niveau fixe'},{n:'Bot · Moyen',e:BOT[2].e,sub:'Niveau fixe'},{n:'Bot · Facile',e:BOT[1].e,sub:'Niveau fixe'}];rows.sort((a,b)=>b.e-a.e);return rows}
 function buildRank(){
   const sg=$('rseg');sg.style.display=sbOn()?'':'none';const tab=sbOn()?rankTab:'local';
