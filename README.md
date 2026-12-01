@@ -20,3 +20,13 @@ Puis ouvrir http://localhost:8000
 
 ## Jouer avec un ami
 « Inviter un ami » crée un code à 6 caractères et un lien. L'ami ouvre le lien (ou tape le code) et la partie démarre : connexion directe de navigateur à navigateur (PeerJS, `peerjs.min.js` inclus), sans compte. Le serveur public de PeerJS ne sert qu'à mettre les deux navigateurs en relation. Pas d'ELO ni d'annulation en ligne.
+
+
+## Mise en route du classement mondial (Supabase)
+
+1. Dans Supabase, ouvre **SQL Editor** et exécute d'abord `supabase.sql`, puis `supabase2.sql` (le second peut être relancé sans risque).
+2. Active **Authentication → Sign In / Providers → Allow anonymous sign-ins**.
+3. L'adresse du projet et la clé publique sont dans `index.html` (`window.SB_CONF`).
+
+`supabase2.sql` ajoute le profil public, les succès synchronisés et les parties en ligne classées
+(l'ELO ne change que si les deux joueurs envoient le même résultat).

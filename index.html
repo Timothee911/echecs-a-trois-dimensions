@@ -50,7 +50,7 @@ body[data-view=home] #home-view,body[data-view=rank] #rank-view,body[data-view=r
 #status{display:flex;align-items:center;gap:12px}
 #status .dot{width:34px;height:34px;border-radius:50%;border:2px solid #9aa6b6;flex:none;transition:.2s}#status .dot.w{background:#fff}#status .dot.b{background:#252a33}
 #status b{white-space:nowrap}#status small{display:block;font-size:10.5px;letter-spacing:.14em;color:var(--mut);font-weight:700;text-transform:uppercase}#status b{font-size:19px;letter-spacing:-.01em}
-.mode{margin-left:auto;font:600 11px ui-monospace,Menlo,monospace;letter-spacing:.06em;color:var(--mut);border:1px solid var(--line);border-radius:99px;padding:4px 10px;white-space:nowrap}
+.mode{max-width:56%;overflow:hidden;text-overflow:ellipsis;margin-left:auto;font:600 11px ui-monospace,Menlo,monospace;letter-spacing:.06em;color:var(--mut);border:1px solid var(--line);border-radius:99px;padding:4px 10px;white-space:nowrap}
 #msg{margin-top:12px;min-height:38px;color:var(--acc2);font-weight:600;font-size:13.5px;line-height:1.4;background:var(--bg);border-radius:10px;padding:9px 12px}
 #msg:empty:before{content:"Clique une pièce, puis un point (ou un cercle rouge pour une prise). Glisse pour tourner le plateau.";color:var(--mut);font-weight:500}
 #tabs{display:flex;gap:2px;background:var(--bg);border-radius:12px;padding:4px;margin:14px 18px 0}
@@ -753,9 +753,9 @@ let net=null,netPeer=null,netQ=[];const homeAz=()=>net&&net.me=='b'?.6+Math.PI:.
 const botOn=()=>botLvl>0&&!net;let thinking=false,botT=0;
 let eloDone=false,deltas={w:null,b:null};
 const $=id=>document.getElementById(id);
-const pname=sd=>net?(sd==net.me?players.w.name:'Ton ami'):sd=='b'&&botOn()?'Bot · '+BOT[botLvl].n:players[sd].name;
+const pname=sd=>net?(sd==net.me?players.w.name:(net.opp&&net.opp.name)||'Ton ami'):sd=='b'&&botOn()?'Bot · '+BOT[botLvl].n:players[sd].name;
 function renderPlayers(){for(const sd of['w','b']){
-  const isBot=sd=='b'&&botOn();const pl=net?{name:pname(sd),elo:sd==net.me?players.w.elo:'—'}:isBot?{name:'Bot · '+BOT[botLvl].n,elo:BOT[botLvl].e}:players[sd];$('nm-'+sd).disabled=isBot||!!net;if($('nm-'+sd)!==document.activeElement)$('nm-'+sd).value=pl.name;
+  const isBot=sd=='b'&&botOn();const pl=net?{name:pname(sd),elo:sd==net.me?(sbMe&&sbMe.games?sbMe.elo:'—'):(net.opp&&net.opp.elo!=null?net.opp.elo:'—')}:isBot?{name:'Bot · '+BOT[botLvl].n,elo:BOT[botLvl].e}:players[sd];$('nm-'+sd).disabled=isBot||!!net;if($('nm-'+sd)!==document.activeElement)$('nm-'+sd).value=pl.name;
   $('el-'+sd).textContent=pl.elo;
   const d=$('dl-'+sd),v=deltas[sd];
   if(v===null){d.className='delta';d.textContent=''}else{d.className='delta '+(v>0?'up':v<0?'dn':'eq');d.textContent=(v>0?'+':v<0?'−':'±')+Math.abs(v)}
@@ -922,7 +922,7 @@ function renderHist(){renderStrip();const o=$('hist');if(!hist.length){o.innerHT
 function undo(){if(net){ui('Pas d’annulation en ligne');return}if(puzzleMode||!hist.length||thinking)return;if(over){if(!botOn()&&eloDone)return;over=false;archived=false}let h;do{h=hist.pop();ST=h.before;turn=h.s}while(botOn()&&turn!='w'&&hist.length);$('endc').classList.remove('on');sel=null;legal=[];selB=null;slots=[];hintMv=null;sync();ui();renderHist();paint();saveGame()}
 function ui(msg){if(tutoMode){tutoRender(msg);return}if(rpMode){rpRender();return}
 {const hb=document.getElementById('hint');if(hb)hb.disabled=!!net||over||puzzleMode||(botOn()&&turn=='b')}if(puzHome&&document.body.dataset.view=='home'){puzMsg=msg||'';const pm=document.getElementById('pz-msg');if(pm)pm.textContent=msg||'Clique une pièce blanche, puis la case où elle va.'}
-  $('turn').textContent=puzBig?(over?'Puzzle résolu':'Puzzle du jour'):over?'Partie terminée':turn=='w'?'Blancs':'Noirs';$('dot').className='dot '+turn;$('msg').textContent=msg||'';$('mode').textContent=net?'en ligne':botOn()?'contre bot '+BOT[botLvl].n.toLowerCase():'à deux';renderPlayers()}
+  $('turn').textContent=puzBig?(over?'Puzzle résolu':'Puzzle du jour'):over?'Partie terminée':turn=='w'?'Blancs':'Noirs';$('dot').className='dot '+turn;$('msg').textContent=msg||'';$('mode').textContent=net?(net.ranked?'en ligne · classée':'en ligne'):botOn()?'contre bot '+BOT[botLvl].n.toLowerCase():'à deux';renderPlayers()}
 const GLW={Q:'♕',R:'♖',B:'♗',U:'✧',N:'♘',P:'♙'},INI={Q:1,R:2,B:2,U:2,N:2,P:10},GL={Q:'♛',R:'♜',B:'♝',U:'✦',N:'♞',P:'♟'},PV={Q:9,R:5,B:3,U:4,N:3,P:1};
 function renderCaps(){if(!ST)return;const cnt={w:{},b:{}};for(const p of ST.m.values())cnt[p.s][p.t]=(cnt[p.s][p.t]||0)+1;
   const mat={w:0,b:0};for(const s of['w','b'])for(const t in PV)mat[s]+=(cnt[s][t]||0)*PV[t];
@@ -933,11 +933,11 @@ function renderBoardsList(){const o=$('bdlist');if(!o||!ST||!ST.bd||puzzleMode)r
     return '<div class="bdi '+b.own+(selB==b.id?' on':'')+'"><div class="sw"><i></i><i></i><i></i><i></i></div><div class="t">'+b.id+' · '+BDN[b.id]+'<small>Cases '+FILES[b.x0]+FILES[b.x0+1]+' '+b.y0+'–'+(b.y0+1)+', niveau '+b.z+' · '+(c?'contrôlé par les '+(c=='w'?'Blancs':'Noirs'):'disputé')+'</small></div>'+(can?'<button class="btn sm" data-b="'+b.id+'">'+(selB==b.id?'Annuler':'Déplacer')+'</button>':'')+'</div>'}).join('');
   o.querySelectorAll('[data-b]').forEach(x=>x.onclick=()=>{if(selB==x.dataset.b){selB=null;slots=[];ui();paint()}else selBoard(x.dataset.b)})}
 $('lvls').innerHTML=[['E','Noirs','tours, cavaliers, roi'],['D','Noirs','fous, licornes, dame'],['C','Neutre','vide au départ'],['B','Blancs','fous, licornes, dame'],['A','Blancs','tours, cavaliers, roi']].map(([n,w,t])=>'<div class="lvr mn"><b>'+n+'</b>'+w+'<span>'+t+'</span></div>').join('');
-function showEnd(res,how){const bot=botOn();let t,ic;saveGame();archiveGame(res);achEnd(res);
+function showEnd(res,how){const bot=botOn();let t,ic;saveGame();archiveGame(res);achEnd(res);const ranked=net?onlineReport(res):false;
   {const me=net?net.me:'w';sfx(res=='d'?'draw':(bot||net)?(res==me?'win':'lose'):'win')}
   if(res=='d'){t='Partie nulle';ic='½'}else if(bot||net){t=res==(net?net.me:'w')?'Victoire !':'Défaite';ic=res=='w'?'♔':'♚'}else{t=pname(res)+' gagne';ic=res=='w'?'♔':'♚'}
   $('end-ic').textContent=ic;$('end-t').textContent=t;$('end-s').textContent=how+' · '+hist.length+' coups';
-  const d=deltas.w;$('end-d').innerHTML=d===null?'':'<span class="dl '+(d>0?'up':d<0?'dn':'eq')+'">'+(d>0?'+':d<0?'−':'±')+Math.abs(d)+' ELO</span>';
+  const d=net?null:deltas.w;$('end-d').innerHTML=ranked?'<span class="dl eq">Classement en cours…</span>':d===null?'':'<span class="dl '+(d>0?'up':d<0?'dn':'eq')+'">'+(d>0?'+':d<0?'−':'±')+Math.abs(d)+' ELO</span>';
   setTimeout(()=>{if(over&&!puzzleMode&&document.body.dataset.view=='play')$('endc').classList.add('on')},650)}
 $('end-x').onclick=()=>$('endc').classList.remove('on');
 $('end-r').onclick=()=>{const g=myGame();if(g){$('endc').classList.remove('on');startReplay(g)}};
@@ -1097,7 +1097,7 @@ $('v-home').onclick=()=>{zoomed=false;const d=Math.max(25,17/Math.min(cam.aspect
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t==b));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==b.dataset.t))});
 document.getElementById('reset').onclick=()=>{if(rpMode){endReplay();setView('home');return}if(tutoMode){tutoNext();return}if(puzBig){quitBigPuzzle();return}newGame()};
 window.__eng={newState,legalAll,applyMove,findK,attacked,cellsOf,key};
-window.__dbg={setST:m=>{ST={m:new Map(m),bd:[]}},setTurn:t=>{turn=t},ach:{unlock:id=>achUnlock(id),has:id=>achHas(id),count:()=>achCount(),get total(){return ACH.length},move:o=>achMove(o),end:r=>achEnd(r),list:()=>Object.keys(achStore())},pick:d=>puzPick(d),loadPuz:def=>{loadHomePuzzle();puzDef=def;puzDay=dayIdx();ST=puzState(def);puzStage=1;puzErr=0;over=false;sync();paint()},puzSolved:()=>over&&puzzleMode,puzErr:()=>puzErr,puzStage:()=>puzStage,rp:{get mode(){return rpMode},get i(){return rpI},get n(){return rpHist.length},set:i=>rpSet(i),code:()=>rpG&&rpCode(rpG),start:g=>startReplay(g),from:c=>rpFromCode(c)},tuto:{start:i=>startTuto(i),get i(){return tutoI},get done(){return tutoDone},get n(){return LESSONS.length},get lessons(){return LESSONS},load:i=>tutoLoad(i)},get anims(){return anims.length},botPick,setLvl:v=>{botLvl=v},get ST(){return ST},set ST(v){ST=v},play,get sel(){return sel},get legal(){return legal},get marks(){return ghostGroup.children.length},get hist(){return hist.length}};
+window.__dbg={turn:()=>turn,setST:m=>{ST={m:new Map(m),bd:[]}},setTurn:t=>{turn=t},ach:{unlock:id=>achUnlock(id),has:id=>achHas(id),count:()=>achCount(),get total(){return ACH.length},move:o=>achMove(o),end:r=>achEnd(r),list:()=>Object.keys(achStore())},pick:d=>puzPick(d),loadPuz:def=>{loadHomePuzzle();puzDef=def;puzDay=dayIdx();ST=puzState(def);puzStage=1;puzErr=0;over=false;sync();paint()},puzSolved:()=>over&&puzzleMode,puzErr:()=>puzErr,puzStage:()=>puzStage,rp:{get mode(){return rpMode},get i(){return rpI},get n(){return rpHist.length},set:i=>rpSet(i),code:()=>rpG&&rpCode(rpG),start:g=>startReplay(g),from:c=>rpFromCode(c)},tuto:{start:i=>startTuto(i),get i(){return tutoI},get done(){return tutoDone},get n(){return LESSONS.length},get lessons(){return LESSONS},load:i=>tutoLoad(i)},get anims(){return anims.length},botPick,setLvl:v=>{botLvl=v},get ST(){return ST},set ST(v){ST=v},play,get sel(){return sel},get legal(){return legal},get marks(){return ghostGroup.children.length},get hist(){return hist.length}};
 window.game={moves:()=>legal.map(t=>t.slice()),slots:()=>slots.slice(),legalAll:s=>legalAll(ST,s).length,count:()=>ST.m.size,play:(x,y,z)=>play(x,y,z),selBoard:id=>selBoard(id),pickSlot:i=>commit({k:'b',id:selB,x0:slots[i].x0,y0:slots[i].y0,z:slots[i].z}),cam:()=>({az,el,dist}),all:()=>legalAll(ST,turn).length,doMove:i=>commit(legalAll(ST,turn)[i]),turn:()=>turn,az:v=>{az=v;updCam()},el:v=>{el=v;updCam()},dist:v=>{dist=v;updCam()},tx:v=>{target.x=v;updCam()}};
 function buildHero(){const g=boardGroup.clone(true);g.traverse(o=>{if(o.material&&o.material.isMeshStandardMaterial)o.material=o.material.clone()});scene2.add(g);
   for(const [k,p] of newState().m){const [x,y,z]=kx(k);const o=makePiece(p.t,p.s);o.position.copy(wp(x,y,z));o.position.y+=.03;if(p.s=='b')o.rotation.y=Math.PI;scene2.add(o)}}
@@ -1348,7 +1348,47 @@ async function openProfile(id){if(!sbOn())return;if(!navigator.onLine){toast('Pa
   catch(e){B.innerHTML='<div class="wempty" style="border:0">Impossible de charger ce profil pour l’instant.<br><small class="werr">'+esc(String(e.message||e))+'</small></div>'}}
 $('prof-x').onclick=profClose;$('profm').onclick=e=>{if(e.target==$('profm'))profClose()};
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&$('profm').classList.contains('on'))profClose()});
-applyMode();buildRules();init();booted=true;loadGame();achBackfill();setTimeout(sbFlush,1500);setTimeout(sbProgress,4000);buildHero();if(location.search.includes('galerie'))pieceObjs.forEach(o=>o.visible=false);paint();
+// ---------- parties en ligne classées ----------
+const rid=()=>{const A='abcdefghjkmnpqrstuvwxyz23456789',a=new Uint8Array(12);crypto.getRandomValues(a);return Array.from(a,b=>A[b%A.length]).join('')};
+const UUIDRE=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+async function netHello(){let uid=null,elo=null;
+  if(sbOn()&&navigator.onLine){try{await sbEnsure();uid=sbSess&&sbSess.uid||null;elo=sbMe&&sbMe.games?sbMe.elo:null}catch(e){}}
+  if(net){netSend({t:'hi',v:2,uid,name:players.w.name,elo,gid:net.me=='w'?net.gid:undefined});netRankedCheck()}}
+function netRankedCheck(){if(!net)return;const was=net.ranked;
+  net.ranked=!!(net.opp&&net.opp.uid&&net.gid&&sbSess&&sbSess.uid&&net.opp.uid!=sbSess.uid);
+  if(net.ranked!=was){renderPlayers();if(!hist.length)ui((net.me=='w'?'Tu joues les Blancs, c’est à toi. ':'Tu joues les Noirs, ton ami commence. ')+(net.ranked?'Partie classée : elle comptera pour l’ELO mondial.':'Partie amicale : elle ne comptera pas pour le classement.'))}}
+function netGotHi(d){if(!net)return;
+  net.opp={uid:UUIDRE.test(String(d.uid||''))?d.uid:null,name:String(d.name||'Ton ami').slice(0,16)||'Ton ami',elo:Number.isFinite(d.elo)?d.elo:null};
+  if(net.me=='b'&&typeof d.gid=='string'&&/^[a-z0-9]{6,40}$/.test(d.gid))net.gid=d.gid;
+  net.ranked=false;netRankedCheck();
+  renderPlayers();if(!hist.length)ui((net.me=='w'?'Tu joues les Blancs, c’est à toi. ':'Tu joues les Noirs, ton ami commence. ')+(net.ranked?'Partie classée : elle comptera pour l’ELO mondial.':'Partie amicale : elle ne comptera pas pour le classement.'))}
+let sbOQ=store.get('c3d-sbo',[]),onlineBusy=false,onlineT=0;
+function onlineReport(res){if(!sbOn()||!net||!net.ranked||!net.gid||!net.opp||!net.opp.uid||!sbSess||!sbSess.uid)return false;
+  if(sbOQ.some(x=>x.gid==net.gid))return false;
+  sbOQ.push({gid:net.gid,me:net.me,opp:net.opp.uid,res,moves:hist.length,at:Date.now(),tries:0,gameId:gameStart,oppName:net.opp.name});
+  store.set('c3d-sbo',sbOQ);onlineFlush();return true}
+async function onlineFlush(){if(onlineBusy||!sbOQ.length||!navigator.onLine)return;onlineBusy=true;
+  try{await sbEnsure();
+    for(const it of [...sbOQ]){
+      const drop=()=>{sbOQ=sbOQ.filter(x=>x!==it);store.set('c3d-sbo',sbOQ)};
+      if(Date.now()-it.at>3*3600e3){drop();continue}
+      try{const r=await sbRpc('report_online',{p_gid:it.gid,p_me:it.me,p_opp:it.opp,p_res:it.res,p_moves:it.moves});
+        if(r&&r.me)sbSetMe(r.me);
+        if(!r||r.status=='pending'){it.tries++;continue}
+        drop();onlineResult(it,r)}
+      catch(e){sbErr=sbErr||String(e.message);if(e.status==404||/conflit|invalide|déjà envoyé/.test(e.message)){drop();if(net&&net.gid==it.gid){$('end-d').innerHTML='<span class="dl eq">Non classée</span>';if(e.status==404)toast('Le classement en ligne n’est pas encore activé sur le serveur.',4200)}}else it.tries++}}
+  }catch(e){}
+  store.set('c3d-sbo',sbOQ);onlineBusy=false;
+  if(sbOQ.length){clearTimeout(onlineT);onlineT=setTimeout(onlineFlush,Math.min(45000,3000*(1+Math.max(...sbOQ.map(x=>x.tries)))))}}
+function onlineResult(it,r){const live=net&&net.gid==it.gid;
+  if(r.status=='done'){const d=r.delta,txt=(d>0?'+':d<0?'−':'±')+Math.abs(d);
+    const g=store.get('c3d-gl',[]),e=g.find(x=>x.id==it.gameId);if(e){e.delta=d;store.set('c3d-gl',g)}
+    if(live){deltas[it.me]=d;renderPlayers();$('end-d').innerHTML='<span class="dl '+(d>0?'up':d<0?'dn':'eq')+'">'+txt+' ELO mondial</span>'}
+    toast('Classement mondial : '+(r.me?r.me.elo:'')+' ('+txt+')',3800);wAt=0}
+  else{const m={disputed:'Les deux joueurs ne sont pas d’accord sur le résultat : partie non classée.',void:'Partie trop courte : non classée.',capped:'Limite de 3 parties par jour contre le même joueur : non classée.'}[r.status]||'Partie non classée.';
+    if(live)$('end-d').innerHTML='<span class="dl eq">Non classée</span>';toast(m,4200)}}
+addEventListener('online',()=>setTimeout(onlineFlush,900));
+applyMode();buildRules();init();booted=true;loadGame();achBackfill();setTimeout(sbFlush,1500);setTimeout(onlineFlush,2500);setTimeout(sbProgress,4000);buildHero();if(location.search.includes('galerie'))pieceObjs.forEach(o=>o.visible=false);paint();
 
 // ---------- navigation, thème, accueil, classement ----------
 function setTheme(t){document.documentElement.dataset.theme=t;store.set('c3d-theme',t);if(typeof ST!=='undefined'&&ST){buildBoards();paint()}}
@@ -1585,16 +1625,17 @@ function netJoin(code){if(typeof Peer==='undefined')return netFail('Connexion in
   p.on('open',()=>{const c=p.connect(PID(code),{reliable:true,serialization:'json'});netLink(c,'b');
     netT=setTimeout(()=>{if(!net){netFail('Impossible de joindre cette partie. Vérifie le code.')}},12000)});
   p.on('error',e=>netFail(e.type=='peer-unavailable'?'Code introuvable. Vérifie-le avec ton ami.':'Le serveur de connexion ne répond pas. Réessaie dans un instant.'))}
-function netLink(c,me){const go=()=>{if(net)return;clearTimeout(netT);net={conn:c,me};netQ=[];nm.classList.remove('on');$('net-copy').style.display='';
+function netLink(c,me){const go=()=>{if(net)return;clearTimeout(netT);net={conn:c,me,gid:me=='w'?rid():null,opp:null,ranked:false};netHello();netQ=[];nm.classList.remove('on');$('net-copy').style.display='';
     saved=null;init();applyMode();setView('play');az=homeAz();el=.5;updCam();paint();ui(me=='w'?'Ton ami est connecté : tu joues les Blancs, c’est à toi.':'Connecté : tu joues les Noirs, ton ami commence.')};
   c.on('open',go);if(c.open)go();
   c.on('data',onNet);
   c.on('close',()=>{if(!net||net.conn!==c)return;if(!over){over=true;sel=null;legal=[];selB=null;slots=[];ui('Ton ami s’est déconnecté.');paint()}});
   c.on('error',()=>{})}
-function newGame(){if(net)netSend({t:'reset'});init();paint()}
+function newGame(){if(net){net.gid=rid();net.ranked=!!(net.opp&&net.opp.uid&&sbSess&&sbSess.uid);netSend({t:'reset',gid:net.gid})}init();paint();if(net)ui(net.ranked?'Nouvelle partie classée.':undefined)}
 function onNet(d){if(!net||!d)return;
+  if(d.t=='hi'){netGotHi(d);return}
   if(document.body.dataset.view!='play'){netQ.push(d);return}
-  if(d.t=='reset'){init();paint();ui('Ton ami a lancé une nouvelle partie.');return}
+  if(d.t=='reset'){if(typeof d.gid=='string'&&/^[a-z0-9]{6,40}$/.test(d.gid))net.gid=d.gid;else net.gid=null;net.ranked=!!(net.gid&&net.opp&&net.opp.uid&&sbSess&&sbSess.uid);init();paint();ui('Ton ami a lancé une nouvelle partie.'+(net.ranked?' Elle est classée.':''));return}
   if(d.t=='resign'){if(over)return;over=true;sel=null;legal=[];selB=null;slots=[];finish(net.me);ui('Ton ami abandonne : tu gagnes !');paint();showEnd(net.me,'Abandon');return}
   if(d.t=='move'&&!over&&turn!=net.me&&d.m){const w=JSON.stringify(d.m);if(legalAll(ST,turn).some(x=>JSON.stringify(x)==w))commit(d.m,true)}}
 $('h-net').onclick=netOpen;$('o-net').onclick=()=>{netOpen()};
