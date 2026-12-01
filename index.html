@@ -1398,7 +1398,7 @@ addEventListener('online',()=>toast('De nouveau en ligne.',2000));
 $('snd').onclick=()=>setSnd(!sndOn);$('snd').classList.toggle('mute',!sndOn);$('hint').onclick=hint;
 $('theme').onclick=()=>setTheme(document.documentElement.dataset.theme=='dark'?'light':'dark');
 // ---------- classement mondial (Supabase) ----------
-let SB=window.SB_CONF||{url:'',key:''};{const q=new URLSearchParams(location.search).get('sb');if(q&&/^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(q))SB={url:q,key:'test'}}
+let SB=window.SB_CONF||{url:'',key:''};{const q=new URLSearchParams(location.search).get('sb');if(q&&/^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(q)&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname))SB={url:q,key:'test'}}
 const sbOn=()=>!!(SB.url&&SB.key);
 let sbSess=store.get('c3d-sb',null),sbMe=store.get('c3d-sbme',null),sbQ=store.get('c3d-sbq',[]),rankTab=store.get('c3d-rtab','world');
 let sbErr='';
@@ -1603,7 +1603,8 @@ $('h-tuto').onclick=()=>startTuto();
 $('rp-start').onclick=()=>{rpStop();rpSet(0)};$('rp-prev').onclick=()=>{rpStop();rpSet(rpI-1)};$('rp-next').onclick=()=>{rpStop();rpSet(rpI+1,true)};$('rp-end').onclick=()=>{rpStop();rpSet(rpHist.length)};$('rp-play').onclick=rpToggle;$('rp-range').oninput=e=>{rpStop();rpSet(+e.target.value)};
 function tutoBtn(){const n=tutoCount();$('h-tuto-t').textContent=n>=LESSONS.length?'Revoir le tutoriel':n?'Continuer le tutoriel · '+n+'/'+LESSONS.length:'Apprendre en jouant'}
 // ---------- jouer avec un ami (connexion directe navigateur à navigateur, sans compte) ----------
-const NETCFG=(()=>{const q=new URLSearchParams(location.search).get('ph');if(!q)return {};const [h,p]=q.split(':');return {host:h,port:+p||9000,path:'/',secure:false}})();
+// Serveur de mise en relation : toujours le serveur officiel de PeerJS. Un autre serveur n'est accepté que sur l'ordinateur lui-même (tests), jamais depuis un lien.
+const NETCFG=(()=>{const q=new URLSearchParams(location.search).get('ph');const m=q&&/^(127\.0\.0\.1|localhost):(\d{2,5})$/.exec(q);if(!m||!/^(127\.0\.0\.1|localhost)$/.test(location.hostname))return {};return {host:m[1],port:+m[2],path:'/',secure:false}})();
 const netCode=()=>{const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<6;i++)c+=A[Math.random()*A.length|0];return c};
 const nm=$('netm'),PID=c=>'e3d-'+c.toLowerCase();let netT=0;
 function netOpen(){if(!navigator.onLine){toast('Pas de connexion : le jeu en ligne a besoin d’Internet.');return}nm.classList.add('on');$('net-a').hidden=false;$('net-b').hidden=true;$('net-err').textContent='';$('net-new').disabled=$('net-join').disabled=false}
