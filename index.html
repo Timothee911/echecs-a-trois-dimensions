@@ -431,6 +431,23 @@ body.rp .acts #reset{grid-column:auto!important}
 .ach .ai{font-size:28px;line-height:1.1;flex:none;width:34px;text-align:center}.ach .at{min-width:0}.ach b{display:block;font-size:14.5px}.ach span{display:block;color:var(--mut);font-size:12.5px;line-height:1.4;margin-top:2px}.ach small{display:block;color:#9a6a0b;font-size:11.5px;font-weight:700;margin-top:4px}
 :root[data-theme=dark] .ach small{color:#e8c36a}
 @media(max-width:640px){.achgrid{grid-template-columns:1fr}}
+#profm{position:fixed;inset:0;z-index:35;display:none;place-items:center;background:#0b0f1488;backdrop-filter:blur(4px);padding:16px}
+#profm.on{display:grid;animation:fin .2s}
+.pbox{position:relative;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:22px;width:min(520px,100%);max-height:calc(100dvh - 32px);overflow-y:auto;box-shadow:0 30px 80px #0004}
+#prof-x{position:absolute;right:12px;top:10px;width:36px;height:36px;border-radius:50%;border:0;background:var(--bg);color:var(--ink);font-size:22px;line-height:1;cursor:pointer}
+.phead{display:flex;align-items:center;gap:14px;margin-bottom:16px;padding-right:34px}
+.pav{width:58px;height:58px;border-radius:18px;display:grid;place-items:center;color:#fff;font:800 26px Inter,system-ui,sans-serif;flex:none}
+.pwho{flex:1;min-width:0}.pwho h3{margin:0;font-size:21px;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis}.pwho h3 em{font-style:normal;font-size:14px;color:var(--acc2)}.pwho small{display:block;color:var(--mut);font-size:12.5px;margin-top:3px}
+.pelo{text-align:right}.pelo b{display:block;font:800 30px ui-monospace,Menlo,monospace;line-height:1}.pelo span{font-size:10.5px;letter-spacing:.14em;color:var(--mut);font-weight:700}
+.pstats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:6px}
+.pt{background:var(--bg);border-radius:14px;padding:10px 6px;text-align:center}.pt b{display:block;font:800 18px ui-monospace,Menlo,monospace}.pt span{display:block;font-size:10.5px;color:var(--mut);margin-top:3px;line-height:1.2}
+.pbox h4{margin:18px 0 8px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}.pbox h4 small{font-size:11px;letter-spacing:0;margin-left:6px}
+.pbad{display:flex;flex-wrap:wrap;gap:6px}.pbad span{width:34px;height:34px;border-radius:10px;background:var(--bg);display:grid;place-items:center;font-size:18px;color:var(--line);opacity:.8}.pbad span.ok{background:color-mix(in srgb,#c8962b 14%,var(--card));border:1px solid color-mix(in srgb,#c8962b 45%,var(--line));opacity:1}
+.plog{display:flex;flex-direction:column;gap:4px;margin-bottom:14px}
+.pl{display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:12px;padding:8px 12px}.pl i{width:8px;height:8px;border-radius:50%;background:var(--mut);flex:none}.pl.w i{background:#22b36b}.pl.l i{background:var(--bad)}
+.pl div{flex:1;min-width:0}.pl b{display:block;font-size:13.5px}.pl small{color:var(--mut);font-size:12px}
+.rrow.pr,.mini.pr{cursor:pointer}.rrow.pr:hover{border-color:var(--acc)}.mini.pr:hover{background:var(--bg)}
+@media(max-width:640px){#profm{place-items:end stretch;padding:0}.pbox{width:100%;border-radius:26px 26px 0 0;padding:22px 16px calc(18px + env(safe-area-inset-bottom));animation:sheet .32s cubic-bezier(.2,.9,.3,1);max-height:90dvh}.pstats{grid-template-columns:repeat(4,1fr)}.pbad span{width:30px;height:30px;font-size:16px}}
 </style></head><body>
 <header id="nav">
   <a class="logo2" href="#/"><i><img src="favicon.svg" alt=""></i><span>Échecs 3D</span></a>
@@ -506,6 +523,7 @@ body.rp .acts #reset{grid-column:auto!important}
   <a data-v="rank" href="#/classement"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 20V11M12 20V5M18 20v-6"/></svg>Classement</a>
   <a data-v="rules" href="#/regles"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M9 7h6"/></svg>Règles</a>
 </nav>
+<div id="profm"><div class="pbox" role="dialog" aria-label="Profil du joueur"><button id="prof-x" aria-label="Fermer">×</button><div id="prof-body"></div></div></div>
 <div id="netm"><div class="nbox">
   <h3>En ligne</h3><p class="tx">Envoie un lien à un ami et jouez à distance.</p>
   <div id="net-a"><button class="hbtn pri" id="net-new">Créer une partie</button><div class="or">ou</div><label for="net-code">Rejoindre avec un code</label><div class="jrow"><input id="net-code" maxlength="6" placeholder="ABC123" autocomplete="off" spellcheck="false"><button class="hbtn" id="net-join">Rejoindre</button></div></div>
@@ -1280,7 +1298,7 @@ function achEnd(res){const bot=botOn(),me=net?net.me:'w',st=store.get('c3d-stats
   if(players.w.elo>=1400)achUnlock('elo1400');
   if(net){achUnlock('online_game');if(res==me)achUnlock('online_win')}}
 function onTutoDone(id,count){if(count>=LESSONS.length)achUnlock('tuto')}
-function onPuzSolved(o){if(o.first)achUnlock('puz_first');if(o.n==2)achUnlock('puz_mate2');if(o.streak>=7)achUnlock('puz_streak7');if(o.total>=10)achUnlock('puz_total10')}
+function onPuzSolved(o){sbProgress();if(o.first)achUnlock('puz_first');if(o.n==2)achUnlock('puz_mate2');if(o.streak>=7)achUnlock('puz_streak7');if(o.total>=10)achUnlock('puz_total10')}
 // succès déjà mérités avant l'arrivée de cette fonction : débloqués en silence
 function achBackfill(){try{const gl=store.get('c3d-gl',[]),old=store.get('c3d-games',[]),all=[...gl,...old];
   if(all.length)achUnlock('first_game',true);
@@ -1295,7 +1313,42 @@ function buildAch(){const s=achStore(),n=achCount(),pc=Math.round(n/ACH.length*1
   const groups=[...new Set(ACH.map(a=>a.g))];
   $('rank-list').innerHTML=groups.map(g=>'<h4 class="achg">'+g+'</h4><div class="achgrid">'+ACH.filter(a=>a.g==g).map(a=>{const t=s[a.id],d=t?new Date(t):null;
     return '<div class="ach'+(t?' ok':'')+'"><div class="ai">'+(t?a.i:'🔒')+'</div><div class="at"><b>'+esc(a.t)+'</b><span>'+esc(a.d)+'</span>'+(t?'<small>Débloqué le '+String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear()+'</small>':'')+'</div></div>'}).join('')+'</div>').join('')}
-applyMode();buildRules();init();booted=true;loadGame();achBackfill();setTimeout(sbFlush,1500);buildHero();if(location.search.includes('galerie'))pieceObjs.forEach(o=>o.visible=false);paint();
+// ---------- progression en ligne & profil public ----------
+let sbPT=0;
+document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('.pr[data-id]');if(el&&sbOn())openProfile(el.dataset.id)});
+document.addEventListener('keydown',e=>{if((e.key=='Enter'||e.key==' ')&&e.target.classList&&e.target.classList.contains('pr')&&e.target.dataset.id){e.preventDefault();openProfile(e.target.dataset.id)}});
+function sbProgress(){if(!sbOn())return;clearTimeout(sbPT);
+  sbPT=setTimeout(async()=>{if(!navigator.onLine)return;
+    try{const z=pzs(),pl={st:z.streak||0,bs:z.record||0,pz:Object.keys(z.hist||{}).length||(z.solved?1:0),a:Object.keys(achStore())};
+      if(!sbMe&&!pl.st&&!pl.bs&&!pl.pz&&!pl.a.length)return; // rien à envoyer : on ne crée pas de profil pour un simple visiteur
+      await sbEnsure();const p=await sbRpc('set_progress',pl);sbSetMe(p)}
+    catch(e){/* hors ligne ou script SQL n°2 pas encore appliqué : on réessaiera */}},2500)}
+async function sbProfile(id){
+  const {j}=await sbFetch('/rest/v1/players?select=*&id=eq.'+encodeURIComponent(id));const p=j&&j[0];if(!p)return null;
+  let log=[];try{const r=await sbFetch('/rest/v1/game_log?select=opp,res,delta,kind,at&player=eq.'+encodeURIComponent(id)+'&order=at.desc&limit=10');log=r.j||[]}catch(e){}
+  let rk=null;if(p.games>0){try{rk=await sbRankOf(p.elo)}catch(e){}}
+  return {p,log,rk}}
+const avHue=id=>{let x=0;for(const ch of String(id))x=(x*31+ch.charCodeAt(0))>>>0;return x%360};
+function profClose(){const m=$('profm');m.classList.remove('on');if(location.hash.startsWith('#/joueur/'))history.replaceState(null,'','#/classement')}
+async function openProfile(id){if(!sbOn())return;if(!navigator.onLine){toast('Pas de connexion : le profil a besoin d’Internet.');return}
+  const m=$('profm'),B=$('prof-body');m.classList.add('on');B.innerHTML='<div class="wempty" style="border:0"><span class="wspin"></span>Chargement du profil…</div>';
+  try{const d=await sbProfile(id);if(!d){B.innerHTML='<div class="wempty" style="border:0">Ce joueur est introuvable.</div>';return}
+    const {p,log,rk}=d,me=sbSess&&sbSess.uid==p.id,g=p.games||0,wr=g?Math.round((p.wins||0)/g*100):0;
+    const ach=Array.isArray(p.ach)?p.ach:null,since=p.created_at?new Date(p.created_at).toLocaleDateString('fr-FR',{month:'long',year:'numeric'}):'';
+    const tile=(v,l)=>'<div class="pt"><b>'+v+'</b><span>'+l+'</span></div>';
+    const resTxt={w:'Victoire',l:'Défaite',d:'Nulle'};
+    B.innerHTML='<div class="phead"><div class="pav" style="background:linear-gradient(135deg,hsl('+avHue(p.id)+' 55% 48%),hsl('+((avHue(p.id)+40)%360)+' 55% 32%))">'+esc((p.name||'?').slice(0,1).toUpperCase())+'</div><div class="pwho"><h3>'+esc(p.name)+(me?' <em>(toi)</em>':'')+'</h3><small>'+(g?(rk?'Rang '+rk+' mondial':'Classé'):'Pas encore classé')+(since?' · joueur depuis '+since:'')+'</small></div><div class="pelo"><b>'+(g?p.elo:'—')+'</b><span>ELO</span></div></div>'+
+      '<div class="pstats">'+tile(g,'parties')+tile(p.wins||0,'victoires')+tile(p.losses||0,'défaites')+tile(p.draws||0,'nulles')+tile(g?wr+' %':'—','de victoires')+tile(g?p.best:'—','record ELO')+(ach?tile(p.streak||0,'série puzzle')+tile(p.puzzles||0,'puzzles résolus'):'')+'</div>'+
+      (ach?'<h4>Succès <small>'+ach.length+' / '+ACH.length+'</small></h4><div class="pbad">'+ACH.map(a=>'<span class="'+(ach.includes(a.id)?'ok':'')+'" title="'+esc(a.t)+'">'+(ach.includes(a.id)?a.i:'·')+'</span>').join('')+'</div>':'')+
+      '<h4>Parties récentes</h4>'+(log.length?'<div class="plog">'+log.map(l=>{const dt=new Date(l.at);return '<div class="pl '+l.res+'"><i></i><div><b>'+(resTxt[l.res]||'')+'</b><small>'+esc(l.opp)+' · '+String(dt.getDate()).padStart(2,'0')+'/'+String(dt.getMonth()+1).padStart(2,'0')+'</small></div><span class="dl '+(l.delta>0?'up':l.delta<0?'dn':'eq')+'">'+(l.delta>0?'+':l.delta<0?'−':'±')+Math.abs(l.delta)+'</span></div>'}).join('')+'</div>':'<p class="wnote">Aucune partie enregistrée pour l’instant.</p>')+
+      '<button class="wbtn full" id="prof-share">🔗 '+(me?'Partager mon profil':'Copier le lien du profil')+'</button>';
+    $('prof-share').onclick=async()=>{const url=location.origin+location.pathname+'#/joueur/'+p.id;
+      try{if(navigator.share&&matchMedia('(pointer:coarse)').matches){await navigator.share({title:p.name+' · Échecs 3D',url});return}}catch(e){if(e&&e.name=='AbortError')return}
+      try{await navigator.clipboard.writeText(url);toast('Lien du profil copié !')}catch(e){prompt('Copie ce lien :',url)}}}
+  catch(e){B.innerHTML='<div class="wempty" style="border:0">Impossible de charger ce profil pour l’instant.<br><small class="werr">'+esc(String(e.message||e))+'</small></div>'}}
+$('prof-x').onclick=profClose;$('profm').onclick=e=>{if(e.target==$('profm'))profClose()};
+document.addEventListener('keydown',e=>{if(e.key=='Escape'&&$('profm').classList.contains('on'))profClose()});
+applyMode();buildRules();init();booted=true;loadGame();achBackfill();setTimeout(sbFlush,1500);setTimeout(sbProgress,4000);buildHero();if(location.search.includes('galerie'))pieceObjs.forEach(o=>o.visible=false);paint();
 
 // ---------- navigation, thème, accueil, classement ----------
 function setTheme(t){document.documentElement.dataset.theme=t;store.set('c3d-theme',t);if(typeof ST!=='undefined'&&ST){buildBoards();paint()}}
@@ -1355,7 +1408,7 @@ async function buildWorld(){const seq=++worldSeq,L=$('rank-list'),M=$('rank-me')
     if(seq!=worldSeq)return;meCard(rk);
     if(!rows.length){L.innerHTML='<div class="wempty">Personne n’est encore classé. Sois le premier !</div>';return}
     const medal=['🥇','🥈','🥉'];
-    L.innerHTML=rows.map((r,i)=>'<div class="rrow'+(r.id==my?' me':'')+'"><span class="n">'+(medal[i]||i+1)+'</span><div class="nm">'+esc(r.name)+(r.id==my?' (toi)':'')+'<small>'+r.games+' partie'+(r.games>1?'s':'')+' · '+r.wins+' victoire'+(r.wins>1?'s':'')+' · record '+r.best+'</small></div><span class="e">'+r.elo+'</span></div>').join('')}
+    L.innerHTML=rows.map((r,i)=>'<div class="rrow pr'+(r.id==my?' me':'')+'" role="button" tabindex="0" data-id="'+r.id+'"><span class="n">'+(medal[i]||i+1)+'</span><div class="nm">'+esc(r.name)+(r.id==my?' (toi)':'')+'<small>'+r.games+' partie'+(r.games>1?'s':'')+' · '+r.wins+' victoire'+(r.wins>1?'s':'')+' · record '+r.best+'</small></div><span class="e">'+r.elo+'</span></div>').join('')}
   catch(e){if(seq!=worldSeq)return;L.innerHTML='<div class="wempty">Impossible de charger le classement pour l’instant.<br><small class="werr">'+esc(sbErr||'')+'</small><br><button class="wbtn" id="wretry" style="margin-top:12px">Réessayer</button></div>';$('wretry').onclick=buildWorld}}
 // carte « Classement » de l'accueil : ELO mondial (avec copie gardée pour le hors ligne)
 let wCache=store.get('c3d-wtop',null),wAt=0,wState='';
@@ -1363,7 +1416,7 @@ function renderRankCard(){const el=$('c-rank');if(!el)return;
   const medal=['🥇','🥈','🥉'];let pill='ELO MONDIAL',body='';
   if(sbOn()&&wCache&&wCache.rows&&wCache.rows.length){
     const my=sbSess&&sbSess.uid,top=wCache.rows.slice(0,3);
-    body=top.map((r,k)=>'<div class="mini'+(r.id==my?' me':'')+'"><span class="n">'+medal[k]+'</span><div class="nm">'+esc(r.name)+(r.id==my?' (toi)':'')+'</div><span class="e">'+r.elo+'</span></div>').join('');
+    body=top.map((r,k)=>'<div class="mini pr'+(r.id==my?' me':'')+'" role="button" tabindex="0" data-id="'+r.id+'"><span class="n">'+medal[k]+'</span><div class="nm">'+esc(r.name)+(r.id==my?' (toi)':'')+'</div><span class="e">'+r.elo+'</span></div>').join('');
     if(!top.some(r=>r.id==my)){
       if(sbMe&&sbMe.games)body+='<div class="mini me"><span class="n">'+(wCache.rk||'·')+'</span><div class="nm">'+esc(players.w.name)+' (toi)</div><span class="e">'+sbMe.elo+'</span></div>';
       else body+='<p class="wnote" style="margin:10px 0 0">Joue une partie contre le bot pour entrer au classement mondial.</p>'}
@@ -1490,6 +1543,7 @@ function setView(v,quiet){
   if(v=='play'&&netQ.length){const q=netQ;netQ=[];q.forEach(onNet)}
   if(!quiet){const h=v=='home'?'#/':v=='play'?'#/jouer':v=='rules'?'#/regles':'#/classement';if(location.hash!==h)history.replaceState(null,'',h)}}
 function route(){const h=location.hash;if(h.startsWith('#/puzzle')){goPuzzle();return}if(h.startsWith('#/tutoriel')){startTuto();return}
+  {const mj=h.match(/^#\/joueur\/([0-9a-fA-F-]{36})$/);if(mj){setView('rank',true);rankTab='world';buildRank();openProfile(mj[1]);return}}
   if(h.startsWith('#/revoir/')){const g=rpFromCode(h.slice(9));if(g){setView('home',true);startReplay(g)}else{toast('Lien de partie invalide.');setView('home',true)}return}const j=h.match(/^#\/ami\/([A-Za-z0-9]{6})/);if(j){setView('home',true);history.replaceState(null,'','#/');netOpen();netJoin(j[1].toUpperCase());return}
   setView(h.startsWith('#/jouer')?'play':h.startsWith('#/classement')?'rank':h.startsWith('#/regles')?'rules':'home',true)}
 window.addEventListener('hashchange',route);
