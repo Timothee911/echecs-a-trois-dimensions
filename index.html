@@ -389,6 +389,26 @@ body.tuto #tlist{display:flex;flex-direction:column;gap:6px;flex:1;min-height:0;
 .tli i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:800 12px ui-monospace,Menlo,monospace;font-style:normal;background:var(--bg);color:var(--mut);flex:none}
 .tli.ok i{background:var(--acc);color:var(--accfg)}.tli.cur{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 18%,transparent)}
 @media(max-width:640px){body.tuto #tlist{display:none}}
+#rpbar{display:none}
+body.rp #rpbar{display:flex;align-items:center;gap:4px;position:absolute;left:50%;bottom:16px;transform:translateX(-50%);width:min(560px,calc(100% - 100px));padding:6px 12px 6px 8px;border-radius:99px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(10px);box-shadow:0 8px 28px #1b24301a;z-index:3}
+#rpbar button{width:38px;height:38px;border:0;border-radius:50%;background:transparent;color:var(--ink);display:grid;place-items:center;cursor:pointer;flex:none}
+#rpbar button:hover{background:var(--bg)}#rpbar svg{width:18px;height:18px}
+#rp-play{background:var(--acc)!important;color:var(--accfg)!important;width:42px!important;height:42px!important}
+#rp-play .pa,#rp-play.on .pl{display:none}#rp-play.on .pa{display:block}
+#rp-range{flex:1;min-width:60px;accent-color:var(--acc);margin:0 8px}
+#rp-lbl{font:700 12px ui-monospace,Menlo,monospace;color:var(--mut);min-width:54px;text-align:right}
+body.rp .pbar,body.rp #resign,body.rp #hint,body.rp #mode,body.rp #tabs,body.rp #vhint{display:none!important}
+body.rp .acts{grid-template-columns:1fr 1fr!important}
+body.rp #undo,body.rp #reset{font-size:0!important}
+body.rp #undo:after{content:"🔗 Partager";font-size:13px}
+body.rp .acts #reset:after{content:"Quitter la relecture";font-size:13px}
+body.rp .acts #reset{grid-column:auto!important}
+.mv td[data-p]{cursor:pointer}.mv td.cur{background:#ffe600!important;color:#1b2430!important}
+#mstrip span[data-p]{cursor:pointer}
+.mini.gl{cursor:pointer;border-radius:10px;transition:background .15s}.mini.gl:hover{background:var(--bg)}
+.mini .rv{color:var(--acc);font-size:12px;margin-left:8px}
+.endbox .rvw{width:100%;margin:0 0 8px;min-height:44px;color:var(--acc2);border-color:color-mix(in srgb,var(--acc) 40%,var(--line))}
+@media(max-width:640px){body.rp #rpbar{bottom:8px;width:calc(100% - 76px);padding:4px 10px 4px 6px}#rpbar button{width:34px;height:34px}#rp-play{width:38px!important;height:38px!important}#rp-lbl{display:none}body.rp #vtools{bottom:68px}}
 </style></head><body>
 <header id="nav">
   <a class="logo2" href="#/"><i><img src="favicon.svg" alt=""></i><span>Échecs 3D</span></a>
@@ -443,8 +463,9 @@ body.tuto #tlist{display:flex;flex-direction:column;gap:6px;flex:1;min-height:0;
     <hr>
     <button id="v-in" title="Zoomer">+</button><button id="v-out" title="Dézoomer">−</button>
   </div>
+  <div id="rpbar"><button id="rp-start" aria-label="Début"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button><button id="rp-prev" aria-label="Coup précédent"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17 5v14L6 12z"/></svg></button><button id="rp-play" aria-label="Lecture"><svg class="pl" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg><svg class="pa" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button><button id="rp-next" aria-label="Coup suivant"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l11-7z"/></svg></button><button id="rp-end" aria-label="Fin"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button><input id="rp-range" type="range" min="0" max="0" value="0" aria-label="Position dans la partie"><span id="rp-lbl"></span></div>
   <div id="vhint">Glisser : tourner · Molette : zoom</div>
-  <div id="endc"><div class="endbox"><div class="big" id="end-ic">♔</div><h2 id="end-t"></h2><p id="end-s"></p><div class="ed" id="end-d"></div><div class="row"><button class="btn" id="end-x">Voir le plateau</button><button class="btn pri" id="end-n">Rejouer</button></div></div></div>
+  <div id="endc"><div class="endbox"><div class="big" id="end-ic">♔</div><h2 id="end-t"></h2><p id="end-s"></p><div class="ed" id="end-d"></div><button class="btn rvw" id="end-r">▶ Revoir la partie</button><div class="row"><button class="btn" id="end-x">Voir le plateau</button><button class="btn pri" id="end-n">Rejouer</button></div></div></div>
 </main>
 <aside id="side">
   <div class="sh"><div id="status"><span class="dot w" id="dot"></span><div><small>Au trait</small><b id="turn"></b></div><span class="mode" id="mode"></span></div><div id="msg"></div><div id="tdots"></div><div id="mstrip" aria-label="Coups joués"></div><div hidden id="lvh"><div class="lv" id="lv"><button data-v="1"></button><button data-v="2"></button><button data-v="3"></button><button data-v="0"></button><button id="o-net"></button></div></div></div>
@@ -858,8 +879,8 @@ function renderHist(){renderStrip();const o=$('hist');if(!hist.length){o.innerHT
   const ls=hist[hist.length-1].s,R=rows.length-1;
   o.innerHTML='<table class="mv">'+rows.map((r,i)=>'<tr><td class="n">'+(i+1)+'.</td><td'+(i==R&&ls=='w'?' class="cur"':'')+'>'+esc(r.w||'…')+'</td><td'+(i==R&&ls=='b'?' class="cur"':'')+'>'+esc(r.b||'')+'</td></tr>').join('')+'</table>';
   const pn=o.closest('.panes');if(pn)pn.scrollTop=pn.scrollHeight}
-function undo(){if(net){ui('Pas d’annulation en ligne');return}if(puzzleMode||!hist.length||thinking)return;if(over){if(!botOn()&&eloDone)return;over=false}let h;do{h=hist.pop();ST=h.before;turn=h.s}while(botOn()&&turn!='w'&&hist.length);$('endc').classList.remove('on');sel=null;legal=[];selB=null;slots=[];hintMv=null;sync();ui();renderHist();paint();saveGame()}
-function ui(msg){if(tutoMode){tutoRender(msg);return}
+function undo(){if(net){ui('Pas d’annulation en ligne');return}if(puzzleMode||!hist.length||thinking)return;if(over){if(!botOn()&&eloDone)return;over=false;archived=false}let h;do{h=hist.pop();ST=h.before;turn=h.s}while(botOn()&&turn!='w'&&hist.length);$('endc').classList.remove('on');sel=null;legal=[];selB=null;slots=[];hintMv=null;sync();ui();renderHist();paint();saveGame()}
+function ui(msg){if(tutoMode){tutoRender(msg);return}if(rpMode){rpRender();return}
 {const hb=document.getElementById('hint');if(hb)hb.disabled=!!net||over||puzzleMode||(botOn()&&turn=='b')}if(puzHome&&document.body.dataset.view=='home'){puzMsg=msg||'';const pm=document.getElementById('pz-msg');if(pm)pm.textContent=msg||'Clique une pièce blanche, puis la case où elle va.'}
   $('turn').textContent=puzBig?(over?'Puzzle résolu':'Puzzle du jour'):over?'Partie terminée':turn=='w'?'Blancs':'Noirs';$('dot').className='dot '+turn;$('msg').textContent=msg||'';$('mode').textContent=net?'en ligne':botOn()?'contre bot '+BOT[botLvl].n.toLowerCase():'à deux';renderPlayers()}
 const GLW={Q:'♕',R:'♖',B:'♗',U:'✧',N:'♘',P:'♙'},INI={Q:1,R:2,B:2,U:2,N:2,P:10},GL={Q:'♛',R:'♜',B:'♝',U:'✦',N:'♞',P:'♟'},PV={Q:9,R:5,B:3,U:4,N:3,P:1};
@@ -872,13 +893,14 @@ function renderBoardsList(){const o=$('bdlist');if(!o||!ST||!ST.bd||puzzleMode)r
     return '<div class="bdi '+b.own+(selB==b.id?' on':'')+'"><div class="sw"><i></i><i></i><i></i><i></i></div><div class="t">'+b.id+' · '+BDN[b.id]+'<small>Cases '+FILES[b.x0]+FILES[b.x0+1]+' '+b.y0+'–'+(b.y0+1)+', niveau '+b.z+' · '+(c?'contrôlé par les '+(c=='w'?'Blancs':'Noirs'):'disputé')+'</small></div>'+(can?'<button class="btn sm" data-b="'+b.id+'">'+(selB==b.id?'Annuler':'Déplacer')+'</button>':'')+'</div>'}).join('');
   o.querySelectorAll('[data-b]').forEach(x=>x.onclick=()=>{if(selB==x.dataset.b){selB=null;slots=[];ui();paint()}else selBoard(x.dataset.b)})}
 $('lvls').innerHTML=[['E','Noirs','tours, cavaliers, roi'],['D','Noirs','fous, licornes, dame'],['C','Neutre','vide au départ'],['B','Blancs','fous, licornes, dame'],['A','Blancs','tours, cavaliers, roi']].map(([n,w,t])=>'<div class="lvr mn"><b>'+n+'</b>'+w+'<span>'+t+'</span></div>').join('');
-function showEnd(res,how){const bot=botOn();let t,ic;saveGame();
+function showEnd(res,how){const bot=botOn();let t,ic;saveGame();archiveGame(res);
   {const me=net?net.me:'w';sfx(res=='d'?'draw':(bot||net)?(res==me?'win':'lose'):'win')}
   if(res=='d'){t='Partie nulle';ic='½'}else if(bot||net){t=res==(net?net.me:'w')?'Victoire !':'Défaite';ic=res=='w'?'♔':'♚'}else{t=pname(res)+' gagne';ic=res=='w'?'♔':'♚'}
   $('end-ic').textContent=ic;$('end-t').textContent=t;$('end-s').textContent=how+' · '+hist.length+' coups';
   const d=deltas.w;$('end-d').innerHTML=d===null?'':'<span class="dl '+(d>0?'up':d<0?'dn':'eq')+'">'+(d>0?'+':d<0?'−':'±')+Math.abs(d)+' ELO</span>';
   setTimeout(()=>{if(over&&!puzzleMode&&document.body.dataset.view=='play')$('endc').classList.add('on')},650)}
 $('end-x').onclick=()=>$('endc').classList.remove('on');
+$('end-r').onclick=()=>{const g=myGame();if(g){$('endc').classList.remove('on');startReplay(g)}};
 $('end-n').onclick=()=>newGame();
 // ---------- affichage des pièces ----------
 function sync(){buildBoards();pieceObjs.forEach(o=>scene.remove(o));pieceObjs=[];
@@ -886,7 +908,7 @@ function sync(){buildBoards();pieceObjs.forEach(o=>scene.remove(o));pieceObjs=[]
 function init(){
   puzzleMode=false;puzHome=false;puzBig=false;document.body.classList.remove('pzbig');document.body.classList.remove('puz');$('endc').classList.remove('on');
   ST=newState();turn='w';sel=null;legal=[];selB=null;slots=[];over=false;hist=[];clearTimeout(botT);thinking=false;eloDone=false;deltas={w:null,b:null};
-  hintMv=null;sync();ui();renderHist();saveGame()}
+  hintMv=null;archived=false;gameStart=Date.now();sync();ui();renderHist();saveGame()}
 const RING_G=new THREE.TorusGeometry(.43,.05,10,40),RING_M=new THREE.MeshBasicMaterial({color:0xe02b3a,depthTest:false,transparent:true}),DOT_G=new THREE.CylinderGeometry(.14,.14,.03,24),DOT_M=new THREE.MeshBasicMaterial({color:0x2b2b30,transparent:true,opacity:.55,depthTest:false});
 const ghostGroup=new THREE.Group();scene.add(ghostGroup);const ghostMeshes=[];
 function paint(){
@@ -969,7 +991,7 @@ function loadGame(){const g=store.get('c3d-save',null);if(!g||g.v!==1||!g.mv||!g
   try{if(g.lvl!==undefined&&(g.lvl in BOT||g.lvl===0))botLvl=g.lvl;let st=newState(),tn='w';const h=[];
     for(const x of g.mv){h.push({before:st,s:x.s,txt:x.t,mv:x.m});st=applyMove(st,x.m);tn=x.s=='w'?'b':'w'}
     ST=st;turn=tn;hist=h;over=!!g.over;eloDone=!!g.eloDone;deltas=g.deltas||{w:null,b:null};
-    sync();applyMode();ui(over?'Partie terminée. Lance une nouvelle partie quand tu veux.':'Partie reprise là où tu l’avais laissée.');renderHist();paint();saved=capture();return true}catch(e){init();return false}}
+    archived=over;sync();applyMode();ui(over?'Partie terminée. Lance une nouvelle partie quand tu veux.':'Partie reprise là où tu l’avais laissée.');renderHist();paint();saved=capture();return true}catch(e){init();return false}}
 // ---------- indice ----------
 let hintMv=null;
 function hint(){if(net||over||thinking||puzzleMode||(botOn()&&turn=='b'))return;
@@ -990,7 +1012,7 @@ function commit(m,remote){buzz(cap0(m)?[14,40,14]:12);
   if(has)sfx(chk?'check':cap?'cap':'move');
   if(!has){over=true;const res=chk?(turn=='w'?'b':'w'):'d';finish(res);ui(chk?'Échec et mat ! '+pname(res)+' gagne':'Pat : partie nulle');showEnd(res,chk?'Échec et mat':'Pat')}else ui(chk?'Échec !':'');
   if(chk)hist[hist.length-1].txt+=has?'+':'#';renderHist();paint();saveGame();botNext()}
-function play(x,y,z){if(tutoMode){tutoPlay(x,y,z);return}const p=ST.m.get(key(x,y,z));if(!(hintMv&&sel&&x==hintMv.t[0]&&y==hintMv.t[1]&&z==hintMv.t[2]))hintMv=null;
+function play(x,y,z){if(tutoMode){tutoPlay(x,y,z);return}if(rpMode)return;const p=ST.m.get(key(x,y,z));if(!(hintMv&&sel&&x==hintMv.t[0]&&y==hintMv.t[1]&&z==hintMv.t[2]))hintMv=null;
   if(sel&&legal.find(t=>t[0]==x&&t[1]==y&&t[2]==z)){commit({k:'p',f:sel,t:[x,y,z]});return}
   if(p&&p.s==turn&&sel&&sel[0]==x&&sel[1]==y&&sel[2]==z){sel=null;legal=[];ui('');paint();return}
   if(p&&p.s==turn){sel=[x,y,z];selB=null;slots=[];legal=legalAll(ST,turn).filter(m=>m.k=='p'&&m.f[0]==x&&m.f[1]==y&&m.f[2]==z).map(m=>m.t);ui(LN[p.t]+' '+sq(sel)+' : '+(legal.length?legal.length+' coup(s)':'aucun coup possible'))}
@@ -1027,15 +1049,15 @@ function botPick(){const cfg=BOT[botLvl];let best=null,bs=-1e9;
   return best}
 function botNext(){if(!botOn()||over||turn!='b')return;thinking=true;const pre=$('msg').textContent;ui((pre?pre+' · ':'')+'Le bot réfléchit…');
   clearTimeout(botT);botT=setTimeout(()=>{const m=botPick();thinking=false;if(over||!m)return;commit(m)},380)}
-document.getElementById('undo').onclick=()=>{if(tutoMode){tutoLoad(tutoI);return}if(puzBig){loadHomePuzzle();puzHome=false;paint();ui('Puzzle du jour : les Blancs font mat en un coup.');return}undo()};
+document.getElementById('undo').onclick=()=>{if(rpMode){rpShare();return}if(tutoMode){tutoLoad(tutoI);return}if(puzBig){loadHomePuzzle();puzHome=false;paint();ui('Puzzle du jour : les Blancs font mat en un coup.');return}undo()};
 $('mode').title='Changer d’adversaire';$('mode').style.cursor='pointer';$('mode').onclick=()=>{if(puzBig)return;if(net){netOpen();return}const o=[1,2,3,0],n=o[(o.indexOf(botLvl)+1)%4];if(hist.length&&!over&&!confirm('Changer d’adversaire et recommencer la partie ?'))return;$('opp').value=String(n);$('opp').onchange({target:$('opp')})};
 const goCam=(a,e,d)=>{tw={a:a??(tw?tw.a:az),e:e??(tw?tw.e:el),d:d??(tw?tw.d:dist)}};
 $('v-l').onclick=()=>goCam((tw?tw.a:az)+Math.PI/4);$('v-r').onclick=()=>goCam((tw?tw.a:az)-Math.PI/4);$('v-top').onclick=()=>goCam(Math.round(az/(Math.PI/2))*Math.PI/2,1.38);$('v-side').onclick=()=>goCam(Math.PI/2,.1);
 $('v-home').onclick=()=>{zoomed=false;const d=Math.max(25,17/Math.min(cam.aspect,1.6)*1.1);goCam(az-Math.round((az-homeAz())/(2*Math.PI))*2*Math.PI,.5,d)};$('v-in').onclick=()=>{zoomed=true;goCam(null,null,Math.max(8,(tw?tw.d:dist)-3))};$('v-out').onclick=()=>{zoomed=true;goCam(null,null,Math.min(40,(tw?tw.d:dist)+3))};
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t==b));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==b.dataset.t))});
-document.getElementById('reset').onclick=()=>{if(tutoMode){tutoNext();return}if(puzBig){quitBigPuzzle();return}newGame()};
+document.getElementById('reset').onclick=()=>{if(rpMode){endReplay();setView('home');return}if(tutoMode){tutoNext();return}if(puzBig){quitBigPuzzle();return}newGame()};
 window.__eng={newState,legalAll,applyMove,findK,attacked,cellsOf,key};
-window.__dbg={tuto:{start:i=>startTuto(i),get i(){return tutoI},get done(){return tutoDone},get n(){return LESSONS.length},get lessons(){return LESSONS},load:i=>tutoLoad(i)},get anims(){return anims.length},botPick,setLvl:v=>{botLvl=v},get ST(){return ST},set ST(v){ST=v},play,get sel(){return sel},get legal(){return legal},get marks(){return ghostGroup.children.length},get hist(){return hist.length}};
+window.__dbg={rp:{get mode(){return rpMode},get i(){return rpI},get n(){return rpHist.length},set:i=>rpSet(i),code:()=>rpG&&rpCode(rpG),start:g=>startReplay(g),from:c=>rpFromCode(c)},tuto:{start:i=>startTuto(i),get i(){return tutoI},get done(){return tutoDone},get n(){return LESSONS.length},get lessons(){return LESSONS},load:i=>tutoLoad(i)},get anims(){return anims.length},botPick,setLvl:v=>{botLvl=v},get ST(){return ST},set ST(v){ST=v},play,get sel(){return sel},get legal(){return legal},get marks(){return ghostGroup.children.length},get hist(){return hist.length}};
 window.game={moves:()=>legal.map(t=>t.slice()),slots:()=>slots.slice(),legalAll:s=>legalAll(ST,s).length,count:()=>ST.m.size,play:(x,y,z)=>play(x,y,z),selBoard:id=>selBoard(id),pickSlot:i=>commit({k:'b',id:selB,x0:slots[i].x0,y0:slots[i].y0,z:slots[i].z}),cam:()=>({az,el,dist}),all:()=>legalAll(ST,turn).length,doMove:i=>commit(legalAll(ST,turn)[i]),turn:()=>turn,az:v=>{az=v;updCam()},el:v=>{el=v;updCam()},dist:v=>{dist=v;updCam()},tx:v=>{target.x=v;updCam()}};
 function buildHero(){const g=boardGroup.clone(true);g.traverse(o=>{if(o.material&&o.material.isMeshStandardMaterial)o.material=o.material.clone()});scene2.add(g);
   for(const [k,p] of newState().m){const [x,y,z]=kx(k);const o=makePiece(p.t,p.s);o.position.copy(wp(x,y,z));o.position.y+=.03;if(p.s=='b')o.rotation.y=Math.PI;scene2.add(o)}}
@@ -1114,6 +1136,74 @@ function tutoMove(f,t){const L=LESSONS[tutoI],m={k:'p',f,t};
 function tutoNext(){if(!tutoDone){endTuto();setView('home');return}
   if(tutoI>=LESSONS.length-1){endTuto();setView('home');toast('Tutoriel terminé : bravo !');return}
   tutoLoad(tutoI+1)}
+// ---------- bibliothèque de parties & relecture ----------
+let archived=false,gameStart=Date.now();
+const B36=n=>n.toString(36).padStart(3,'0');
+const encC=c=>(c[0]*5+c[1])*5+c[2];
+const decC=n=>[Math.floor(n/25),Math.floor(n/5)%5,n%5];
+const encMoves=h=>h.filter(x=>x.mv&&x.mv.k=='p').map(x=>B36(encC(x.mv.f)*125+encC(x.mv.t))).join('');
+function decMoves(str){if(!/^[0-9a-z]*$/.test(str)||str.length%3||str.length>3*400)return null;const out=[];
+  for(let i=0;i<str.length;i+=3){const n=parseInt(str.slice(i,i+3),36);if(!(n>=0)||n>=15625)return null;out.push({k:'p',f:decC(Math.floor(n/125)),t:decC(n%125)})}return out}
+function archiveGame(res){if(!hist.length)return;
+  const bot=botOn(),me=net?net.me:bot?'w':'';let txt;
+  if(res=='d')txt='Nulle';else if(bot||net)txt=res==(net?net.me:'w')?'Victoire':'Défaite';else txt=pname(res)+' gagne';
+  const d=new Date(),g=store.get('c3d-gl',[]).filter(x=>x.id!=gameStart);
+  g.unshift({id:gameStart,txt,opp:net?'en ligne':bot?'contre '+pname('b'):'à deux',d:String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0'),n:hist.length,delta:bot?deltas.w:null,res,me,mv:encMoves(hist)});
+  store.set('c3d-gl',g.slice(0,20));archived=true}
+const myGame=()=>store.get('c3d-gl',[]).find(x=>x.id==gameStart);
+let rpMode=false,rpG=null,rpStates=[],rpHist=[],rpI=0,rpTimer=0;
+function rpBuild(moves){let st=newState(),tn='w';const states=[st],h=[];
+  for(const mv of moves){const side=tn,p=st.m.get(key(...mv.f));
+    if(!p||p.s!=side)return null;
+    if(!legalAll(st,side).some(m=>m.k=='p'&&same3(m.f,mv.f)&&same3(m.t,mv.t)))return null;
+    const cap=st.m.get(key(...mv.t)),n=applyMove(st,mv),opp=side=='w'?'b':'w';
+    let txt=FR[p.t]+sq(mv.f)+(cap?'×':'–')+sq(mv.t);
+    if(p.t=='P'&&n.m.get(key(...mv.t)).t=='Q')txt+='=D';
+    const k=findK(n,opp);if(k&&attacked(n,k,side))txt+=legalAll(n,opp).length?'+':'#';
+    h.push({s:side,txt,mv,before:st});st=n;states.push(st);tn=opp}
+  return {states,hist:h}}
+const rpCode=g=>'1'+g.res+(g.me||'n')+g.mv;
+function rpFromCode(c){if(!/^1[wbd][wbn][0-9a-z]*$/.test(c))return null;return {res:c[1],me:c[2]=='n'?'':c[2],mv:c.slice(3),opp:'Partie partagée',txt:''}}
+function startReplay(g){if(net){toast('Termine d’abord ta partie en ligne.');return}
+  const moves=decMoves(g.mv),b=moves&&moves.length?rpBuild(moves):null;if(!b){toast('Cette partie ne peut pas être relue.');return}
+  if(tutoMode)endTuto();
+  if(!rpMode&&document.body.dataset.view=='play'&&!puzHome&&!puzBig)saved=capture();
+  rpMode=true;puzzleMode=true;puzHome=false;puzBig=false;document.body.classList.remove('pzbig');document.body.classList.add('rp');
+  clearInterval(rpTimer);rpTimer=0;rpG=g;rpStates=b.states;rpHist=b.hist;rpI=-1;
+  const s=document.querySelector('#status small');if(s)s.textContent='Relecture';
+  const t=document.querySelector('.tab[data-t=histp]');if(t)t.click();
+  setView('play',true);history.replaceState(null,'','#/revoir/'+rpCode(g));
+  az=homeAz();el=.5;zoomed=false;tw=null;fit();rpSet(0)}
+function endReplay(){if(!rpMode)return;rpMode=false;clearInterval(rpTimer);rpTimer=0;puzzleMode=false;document.body.classList.remove('rp');
+  const s=document.querySelector('#status small');if(s)s.textContent='Au trait';
+  if(saved){const c=saved;saved=null;restore(c)}else init()}
+function rpSet(i,anim){i=Math.max(0,Math.min(rpHist.length,i));const prev=rpI,from=pieceObjs.slice(),step=anim&&i==prev+1&&i>0;
+  rpI=i;ST=rpStates[i];hist=rpHist.slice(0,i);turn=i%2?'b':'w';over=false;sel=null;legal=[];selB=null;slots=[];
+  const mv=i>0?rpHist[i-1].mv:null,capObj=step?from.find(o=>same3([o.userData.cell.x,o.userData.cell.y,o.userData.cell.z],mv.t)):null;
+  sync();if(step){animMove(mv,capObj);sfx(capObj?'cap':'move')}
+  paint();rpRender()}
+function rpResultText(){const r=rpG.res;if(r=='d')return 'Partie nulle';const w=r=='w'?'Blancs':'Noirs';return (rpHist.length&&/#$/.test(rpHist[rpHist.length-1].txt)?'Échec et mat · ':'')+w+' gagnent'}
+function rpRender(){const n=rpHist.length,i=rpI;
+  $('turn').textContent='Revoir la partie';$('dot').className='dot '+(i%2?'b':'w');
+  $('msg').textContent=i==0?'Position de départ. Appuie sur ▶ pour rejouer la partie, ou touche un coup.':'Coup '+i+' sur '+n+' · '+(rpHist[i-1].s=='w'?'Blancs':'Noirs')+' : '+rpHist[i-1].txt+(i==n?' · '+rpResultText():'');
+  const rows=[];rpHist.forEach((h,k)=>{if(h.s=='w'||!rows.length)rows.push({});rows[rows.length-1][h.s]={t:h.txt,p:k+1}});
+  $('hist').innerHTML='<table class="mv">'+rows.map((r,k)=>'<tr><td class="n">'+(k+1)+'.</td>'+['w','b'].map(s=>r[s]?'<td data-p="'+r[s].p+'"'+(r[s].p==i?' class="cur"':'')+'>'+esc(r[s].t)+'</td>':'<td></td>').join('')+'</tr>').join('')+'</table>';
+  $('hist').querySelectorAll('td[data-p]').forEach(td=>td.onclick=()=>{rpStop();rpSet(+td.dataset.p)});
+  const cur=$('hist').querySelector('td.cur');if(cur)cur.scrollIntoView({block:'nearest'});
+  $('mstrip').innerHTML=rpHist.map((h,k)=>(h.s=='w'?'<b>'+(Math.floor(k/2)+1)+'.</b>':'')+'<span data-p="'+(k+1)+'" class="'+(h.s=='w'?'mw':'mb')+(k+1==i?' cur':'')+'">'+esc(h.txt)+'</span>').join('');
+  $('mstrip').querySelectorAll('span[data-p]').forEach(sp=>sp.onclick=()=>{rpStop();rpSet(+sp.dataset.p)});
+  const cs=$('mstrip').querySelector('span.cur');if(cs)cs.scrollIntoView({inline:'center',block:'nearest'});
+  const rg=$('rp-range');rg.max=n;rg.value=i;$('rp-lbl').textContent=i+' / '+n;
+  $('rp-play').classList.toggle('on',!!rpTimer)}
+function rpStop(){clearInterval(rpTimer);rpTimer=0;if(rpMode)$('rp-play').classList.remove('on')}
+function rpToggle(){if(rpTimer){rpStop();return}
+  if(rpI>=rpHist.length)rpSet(0);
+  rpTimer=setInterval(()=>{if(rpI>=rpHist.length){rpStop();return}rpSet(rpI+1,true);if(rpI>=rpHist.length)rpStop()},1100);$('rp-play').classList.add('on');if(rpI<rpHist.length){rpSet(rpI+1,true)}}
+async function rpShare(){const url=location.origin+location.pathname+'#/revoir/'+rpCode(rpG);
+  try{if(navigator.share&&matchMedia('(pointer:coarse)').matches){await navigator.share({title:'Échecs à trois dimensions',text:'Regarde cette partie',url});return}}catch(e){if(e&&e.name=='AbortError')return}
+  try{await navigator.clipboard.writeText(url);toast('Lien de la partie copié !')}catch(e){prompt('Copie ce lien :',url)}}
+document.addEventListener('keydown',e=>{if(!rpMode||e.target.tagName=='INPUT'&&e.target.type!='range')return;
+  if(e.key=='ArrowRight'){rpStop();rpSet(rpI+1,true)}else if(e.key=='ArrowLeft'){rpStop();rpSet(rpI-1)}else if(e.key==' '){e.preventDefault();rpToggle()}});
 applyMode();buildRules();init();booted=true;loadGame();setTimeout(sbFlush,1500);buildHero();if(location.search.includes('galerie'))pieceObjs.forEach(o=>o.visible=false);paint();
 
 // ---------- navigation, thème, accueil, classement ----------
@@ -1231,8 +1321,11 @@ function buildHome(){
   $('pz-share').onclick=async e=>{const t='Échecs à trois dimensions · Puzzle n°'+n+(solvedToday?(z.first?' ✓ du premier coup':' ✓'):' : mat en un coup')+' '+location.origin+location.pathname;
     try{await navigator.clipboard.writeText(t);e.target.textContent='Copié'}catch(err){e.target.textContent='Copie impossible'}setTimeout(()=>e.target.textContent='Partager',1600)};
   renderRankCard();refreshWorld();tutoBtn();
-  const gs=store.get('c3d-games',[]).slice(0,5);
-  $('c-games').innerHTML='<div class="hd"><h3>Tes parties</h3></div>'+(gs.length?'<div class="grow">'+gs.map(g=>'<div class="mini"><div class="nm">'+esc(g.txt)+'<small>'+esc(g.opp)+' · '+g.d+' · '+g.n+' coups</small></div>'+(g.delta!==null?'<span class="dl '+(g.delta>0?'up':g.delta<0?'dn':'eq')+'">'+(g.delta>0?'+':g.delta<0?'−':'±')+Math.abs(g.delta)+'</span>':'')+'</div>').join('')+'</div>':'<p class="tx grow">Joue une partie pour la retrouver ici. Il n’y a pas de compte : tes parties et ton ELO restent dans ce navigateur.</p>')+'<button class="wbtn full pri" id="gm-go" style="margin-top:12px">Jouer une partie</button>';
+  {const gl=store.get('c3d-gl',[]).slice(0,5);let old=gl.length?[]:store.get('c3d-games',[]).slice(0,5);
+   const dl=g=>g.delta!==null&&g.delta!==undefined?'<span class="dl '+(g.delta>0?'up':g.delta<0?'dn':'eq')+'">'+(g.delta>0?'+':g.delta<0?'−':'±')+Math.abs(g.delta)+'</span>':'';
+   const row=(g,link)=>'<div class="mini'+(link?' gl':'')+'"'+(link?' role="button" tabindex="0" data-id="'+g.id+'"':'')+'><div class="nm">'+esc(g.txt)+'<small>'+esc(g.opp)+' · '+g.d+' · '+g.n+' coups</small></div>'+dl(g)+(link?'<span class="rv" aria-hidden="true">▶</span>':'')+'</div>';
+   $('c-games').innerHTML='<div class="hd"><h3>Tes parties</h3>'+(gl.length?'<span class="pill">TOUCHE POUR REVOIR</span>':'')+'</div>'+(gl.length||old.length?'<div class="grow">'+gl.map(g=>row(g,true)).join('')+old.map(g=>row(g,false)).join('')+'</div>':'<p class="tx grow">Joue une partie pour la retrouver ici et la revoir coup par coup. Tes parties et ton ELO restent dans ce navigateur.</p>')+'<button class="wbtn full pri" id="gm-go" style="margin-top:12px">Jouer une partie</button>';
+   $('c-games').querySelectorAll('.mini.gl').forEach(el=>{const go=()=>{const g=gl.find(x=>String(x.id)==el.dataset.id);if(g)startReplay(g)};el.onclick=go;el.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();go()}}})}
   $('gm-go').onclick=()=>startMode(botOn()?botLvl:2)}
 function logGame(res,delta){const g=store.get('c3d-games',[]);
   const bot=botOn();const txt=bot?(res=='w'?'Victoire':res=='b'?'Défaite':'Nulle'):(res=='d'?'Nulle':(res=='w'?pname('w'):pname('b'))+' gagne');
@@ -1259,19 +1352,21 @@ function restore(c){ST=c.ST;turn=c.turn;hist=c.hist;over=c.over;eloDone=c.eloDon
 function setView(v,quiet){
   const prev=document.body.dataset.view;
   if(tutoMode&&v!='play')endTuto();
-  if(prev=='play'&&v!='play'&&!puzHome&&!puzBig&&!tutoMode)saved=capture();
+  if(rpMode&&v!='play')endReplay();
+  if(prev=='play'&&v!='play'&&!puzHome&&!puzBig&&!tutoMode&&!rpMode)saved=capture();
   if(v!='play'&&puzBig){puzBig=false;document.body.classList.remove('pzbig')}
   document.body.dataset.view=v;
   document.querySelectorAll('#nav a.lk,#tabbar a').forEach(a=>a.classList.toggle('on',a.dataset.v==v));
   heroMode=v=='home';
   if(v=='home'){$('disc').appendChild(ren2.domElement);if(!puzHome)loadHomePuzzle();buildHome();fit2()}
   else{stage.appendChild(ren.domElement);if(ren2.domElement.parentElement)ren2.domElement.remove();
-    if(v=='play'){if(tutoMode){}else if(puzBig){puzHome=false;puzzleMode=true}else if(puzHome){puzHome=false;puzzleMode=false;if(saved){const c=saved;saved=null;restore(c)}else init()}az=homeAz();el=.5;zoomed=false;tw=null}
+    if(v=='play'){if(tutoMode||rpMode){}else if(puzBig){puzHome=false;puzzleMode=true}else if(puzHome){puzHome=false;puzzleMode=false;if(saved){const c=saved;saved=null;restore(c)}else init()}az=homeAz();el=.5;zoomed=false;tw=null}
     if(v=='rank')buildRank()}
   fit();if(typeof paint==='function'&&typeof ST!=='undefined'&&ST)paint();
   if(v=='play'&&netQ.length){const q=netQ;netQ=[];q.forEach(onNet)}
   if(!quiet){const h=v=='home'?'#/':v=='play'?'#/jouer':v=='rules'?'#/regles':'#/classement';if(location.hash!==h)history.replaceState(null,'',h)}}
-function route(){const h=location.hash;if(h.startsWith('#/puzzle')){goPuzzle();return}if(h.startsWith('#/tutoriel')){startTuto();return}const j=h.match(/^#\/ami\/([A-Za-z0-9]{6})/);if(j){setView('home',true);history.replaceState(null,'','#/');netOpen();netJoin(j[1].toUpperCase());return}
+function route(){const h=location.hash;if(h.startsWith('#/puzzle')){goPuzzle();return}if(h.startsWith('#/tutoriel')){startTuto();return}
+  if(h.startsWith('#/revoir/')){const g=rpFromCode(h.slice(9));if(g){setView('home',true);startReplay(g)}else{toast('Lien de partie invalide.');setView('home',true)}return}const j=h.match(/^#\/ami\/([A-Za-z0-9]{6})/);if(j){setView('home',true);history.replaceState(null,'','#/');netOpen();netJoin(j[1].toUpperCase());return}
   setView(h.startsWith('#/jouer')?'play':h.startsWith('#/classement')?'rank':h.startsWith('#/regles')?'rules':'home',true)}
 window.addEventListener('hashchange',route);
 document.querySelectorAll('#nav a.lk,#tabbar a').forEach(a=>a.onclick=e=>{e.preventDefault();if(a.dataset.v=='puz')goPuzzle();else setView(a.dataset.v)});
@@ -1287,6 +1382,7 @@ $('h-bot').onclick=()=>startMode(botOn()?botLvl:2);
 $('h-two').onclick=()=>startMode(0);
 $('h-rules').onclick=()=>setView('rules');
 $('h-tuto').onclick=()=>startTuto();
+$('rp-start').onclick=()=>{rpStop();rpSet(0)};$('rp-prev').onclick=()=>{rpStop();rpSet(rpI-1)};$('rp-next').onclick=()=>{rpStop();rpSet(rpI+1,true)};$('rp-end').onclick=()=>{rpStop();rpSet(rpHist.length)};$('rp-play').onclick=rpToggle;$('rp-range').oninput=e=>{rpStop();rpSet(+e.target.value)};
 function tutoBtn(){const n=tutoCount();$('h-tuto-t').textContent=n>=LESSONS.length?'Revoir le tutoriel':n?'Continuer le tutoriel · '+n+'/'+LESSONS.length:'Apprendre en jouant'}
 // ---------- jouer avec un ami (connexion directe navigateur à navigateur, sans compte) ----------
 const NETCFG=(()=>{const q=new URLSearchParams(location.search).get('ph');if(!q)return {};const [h,p]=q.split(':');return {host:h,port:+p||9000,path:'/',secure:false}})();
