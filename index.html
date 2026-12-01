@@ -367,6 +367,28 @@ body.pzbig .acts{grid-template-columns:1fr 1fr}body.pzbig #hint{display:none}
  .hero{grid-template-columns:1fr 1fr;padding:18px 0}#disc{width:min(280px,38vw)}
  #msg:empty{display:none}#status small{display:none}.sh{padding:10px 14px}.acts{padding:8px 12px}.acts .btn{padding:8px 6px}
 }
+#tdots{display:none}
+body.tuto #tdots{display:flex;gap:8px;justify-content:center;margin-top:12px}
+.td{width:12px;height:12px;border-radius:50%;border:2px solid var(--line);background:transparent;padding:0;cursor:pointer;transition:.2s}
+.td.ok{background:var(--acc);border-color:var(--acc)}.td.cur{border-color:var(--acc);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 24%,transparent);transform:scale(1.15)}
+body.tuto .pbar,body.tuto #resign,body.tuto #hint,body.tuto #mode,body.tuto #mstrip,body.tuto #tabs,body.tuto .panes,body.tuto #vhint{display:none!important}
+body.tuto .acts{grid-template-columns:1fr 1fr!important;margin-top:auto}
+body.tuto .acts #reset{grid-column:auto!important}
+body.tuto #msg{font-size:15px;line-height:1.5;padding:12px 14px}
+body.tuto #undo,body.tuto #reset{font-size:0!important}
+body.tuto #undo:after{content:"↺ Recommencer";font-size:13px}
+body.tuto .acts #reset:after{content:"Quitter";font-size:13px}
+body.tuto.tdone .acts #reset:after{content:"Leçon suivante →"}
+body.tuto.tdone.tlast .acts #reset:after{content:"Terminer"}
+.hbtn.tutob{border-color:var(--acc);color:var(--acc2);background:color-mix(in srgb,var(--acc) 8%,var(--card))}
+.hbtn.tutob.rtb{width:100%;justify-content:center;margin:0 0 14px}
+@media(max-width:640px){.hbtn.tutob{grid-column:1/-1}body.tuto #msg{font-size:13.5px;padding:9px 12px}body.tuto #tdots{margin-top:8px}}
+#tlist{display:none}
+body.tuto #tlist{display:flex;flex-direction:column;gap:6px;flex:1;min-height:0;overflow-y:auto;padding:14px 18px}
+.tli{display:flex;align-items:center;gap:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:9px 12px;font:600 14px Inter,system-ui,sans-serif;text-align:left;cursor:pointer}
+.tli i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:800 12px ui-monospace,Menlo,monospace;font-style:normal;background:var(--bg);color:var(--mut);flex:none}
+.tli.ok i{background:var(--acc);color:var(--accfg)}.tli.cur{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 18%,transparent)}
+@media(max-width:640px){body.tuto #tlist{display:none}}
 </style></head><body>
 <header id="nav">
   <a class="logo2" href="#/"><i><img src="favicon.svg" alt=""></i><span>Échecs 3D</span></a>
@@ -388,6 +410,7 @@ body.pzbig .acts{grid-template-columns:1fr 1fr}body.pzbig #hint{display:none}
         <button class="hbtn" id="h-net"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>Inviter un ami</button>
         <button class="hbtn" id="h-two"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5c2.2.7 3.5 2.6 3.5 5.5"/></svg>Local à deux</button>
         <button class="hbtn" id="h-puz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3h4v2.5a1.5 1.5 0 0 0 3 0V3h4v7h-2.5a1.5 1.5 0 0 0 0 3H21v8h-7v-2.5a1.5 1.5 0 0 0-3 0V21H3v-8h2.5a1.5 1.5 0 0 0 0-3H3V3z"/></svg>Puzzle du jour</button>
+        <button class="hbtn tutob" id="h-tuto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M7 10.5V16c0 1.2 2.2 3 5 3s5-1.8 5-3v-5.5"/></svg><span id="h-tuto-t">Apprendre en jouant</span></button>
         <button class="hbtn txt" id="h-rules">Voir les règles</button>
       </div>
     </div>
@@ -424,13 +447,14 @@ body.pzbig .acts{grid-template-columns:1fr 1fr}body.pzbig #hint{display:none}
   <div id="endc"><div class="endbox"><div class="big" id="end-ic">♔</div><h2 id="end-t"></h2><p id="end-s"></p><div class="ed" id="end-d"></div><div class="row"><button class="btn" id="end-x">Voir le plateau</button><button class="btn pri" id="end-n">Rejouer</button></div></div></div>
 </main>
 <aside id="side">
-  <div class="sh"><div id="status"><span class="dot w" id="dot"></span><div><small>Au trait</small><b id="turn"></b></div><span class="mode" id="mode"></span></div><div id="msg"></div><div id="mstrip" aria-label="Coups joués"></div><div hidden id="lvh"><div class="lv" id="lv"><button data-v="1"></button><button data-v="2"></button><button data-v="3"></button><button data-v="0"></button><button id="o-net"></button></div></div></div>
+  <div class="sh"><div id="status"><span class="dot w" id="dot"></span><div><small>Au trait</small><b id="turn"></b></div><span class="mode" id="mode"></span></div><div id="msg"></div><div id="tdots"></div><div id="mstrip" aria-label="Coups joués"></div><div hidden id="lvh"><div class="lv" id="lv"><button data-v="1"></button><button data-v="2"></button><button data-v="3"></button><button data-v="0"></button><button id="o-net"></button></div></div></div>
   <div id="tabs"><button class="tab on" data-t="histp">Coups</button><button class="tab" data-t="boards">Niveaux</button></div>
   <div class="panes">
     <div class="pane on" id="histp"><div id="hist"></div></div>
     <div class="pane" id="boards"><div class="sect"><h5>Les cinq niveaux</h5><div class="lvls" id="lvls"></div><p class="hint">Les Blancs commencent en bas (niveaux A et B), les Noirs en haut (D et E). Le niveau C est vide au départ. Les pièces peuvent monter ou descendre d’un niveau à l’autre.</p></div></div>
     <div id="rules" hidden></div><div hidden><button id="swap"></button><a id="elo-reset" href="#"></a><select id="opp" hidden><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="0">0</option></select></div>
   </div>
+  <div id="tlist"></div>
   <div class="acts"><button class="btn" id="undo">↶ Annuler</button><button class="btn hintb" id="hint">💡 Indice</button><button class="btn dng" id="resign">⚑ Abandon</button><button class="btn pri" id="reset">Nouvelle partie</button></div>
 </aside></div></div>
 <nav id="tabbar">
@@ -763,8 +787,8 @@ function buildRules(){const th=thumbs();
   const part=sec(5,'Déroulement d’une partie','<div class="rcards"><div><b>Échec</b><span>Le roi est attaqué. Il faut parer tout de suite : déplacer le roi, prendre l’attaquant ou s’interposer. Un coup qui laisse ton roi en échec est interdit.</span></div><div><b>Échec et mat</b><span>Le roi est en échec et aucun coup ne le sauve. Le joueur qui fait mat gagne.</span></div><div><b>Pat</b><span>Le joueur au trait n’est pas en échec mais n’a aucun coup possible : la partie est nulle.</span></div><div><b>Promotion</b><span>Un pion qui atteint la dernière rangée ou le dernier niveau adverse devient une dame.</span></div><div><b>Abandon</b><span>Tu peux abandonner à tout moment avec le bouton « Abandon » : l’adversaire gagne.</span></div><div><b>Pas de roque</b><span>Ni roque ni prise en passant dans cette version.</span></div></div>');
   const ctl=sec(6,'Les commandes','<ul class="rl"><li><b>Jouer un coup</b> : clique (ou touche) une de tes pièces. Ses coups apparaissent : un <b>point</b> pour une case libre, un <b>cercle rouge</b> autour d’une pièce que tu peux prendre. Clique la case voulue.</li><li><b>Annuler la sélection</b> : reclique sur la même pièce.</li><li><b>Dernier coup</b> : ses cases de départ et d’arrivée sont en <b>jaune</b>, la pièce sélectionnée en <b>bleu</b>.</li><li><b>Tourner le plateau</b> : glisse avec la souris ou le doigt. <b>Zoom</b> : molette, ou deux doigts sur téléphone.</li><li><b>Boutons de vue</b> : tourner d’un quart de tour, vue de dessus, vue de côté, recentrer.</li><li><b>Annuler</b> reprend ton dernier coup (pas en ligne).</li></ul>');
   const mod=sec(7,'Les modes de jeu','<div class="rcards"><div><b>Contre le bot</b><span>Trois niveaux : Facile (ELO 800), Moyen (1200) et Fort (1500). Tu joues les Blancs. Ton ELO évolue à chaque partie.</span></div><div><b>Avec un ami</b><span>« Inviter un ami » crée un code et un lien à envoyer. Celui qui invite joue les Blancs.</span></div><div><b>Local à deux</b><span>Deux joueurs sur le même écran, chacun son tour.</span></div><div><b>Puzzle du jour</b><span>Un nouveau mat en un coup chaque jour. Trouve-le du premier coup pour allonger ta série.</span></div></div>');
-  const html=toc+but.replace('<section class="rs">','<section class="rs" id="r-but">')+plat.replace('<section class="rs">','<section class="rs" id="r-plat">')+dep.replace('<section class="rs">','<section class="rs" id="r-dep">')+pcs.replace('<section class="rs">','<section class="rs" id="r-pcs">')+part.replace('<section class="rs">','<section class="rs" id="r-part">')+ctl.replace('<section class="rs">','<section class="rs" id="r-ctl">')+mod.replace('<section class="rs">','<section class="rs" id="r-mod">');
-  $('rules').innerHTML='';$('rules-page').innerHTML=html;
+  const html='<button class="hbtn tutob rtb" id="r-tuto">🎓 Apprendre en jouant : le tutoriel interactif</button>'+toc+but.replace('<section class="rs">','<section class="rs" id="r-but">')+plat.replace('<section class="rs">','<section class="rs" id="r-plat">')+dep.replace('<section class="rs">','<section class="rs" id="r-dep">')+pcs.replace('<section class="rs">','<section class="rs" id="r-pcs">')+part.replace('<section class="rs">','<section class="rs" id="r-part">')+ctl.replace('<section class="rs">','<section class="rs" id="r-ctl">')+mod.replace('<section class="rs">','<section class="rs" id="r-mod">');
+  $('rules').innerHTML='';$('rules-page').innerHTML=html;$('r-tuto').onclick=()=>startTuto();
   $('rules-page').querySelectorAll('.rtoc a').forEach(a=>a.onclick=e=>{e.preventDefault();const t=document.querySelector(a.getAttribute('href'));if(t)t.scrollIntoView({behavior:'smooth',block:'start'})})}
 // ---------- état du jeu ----------
 let ST,turn,sel,legal,over,pieceObjs=[],hist=[],selB=null,slots=[];
@@ -835,7 +859,8 @@ function renderHist(){renderStrip();const o=$('hist');if(!hist.length){o.innerHT
   o.innerHTML='<table class="mv">'+rows.map((r,i)=>'<tr><td class="n">'+(i+1)+'.</td><td'+(i==R&&ls=='w'?' class="cur"':'')+'>'+esc(r.w||'…')+'</td><td'+(i==R&&ls=='b'?' class="cur"':'')+'>'+esc(r.b||'')+'</td></tr>').join('')+'</table>';
   const pn=o.closest('.panes');if(pn)pn.scrollTop=pn.scrollHeight}
 function undo(){if(net){ui('Pas d’annulation en ligne');return}if(puzzleMode||!hist.length||thinking)return;if(over){if(!botOn()&&eloDone)return;over=false}let h;do{h=hist.pop();ST=h.before;turn=h.s}while(botOn()&&turn!='w'&&hist.length);$('endc').classList.remove('on');sel=null;legal=[];selB=null;slots=[];hintMv=null;sync();ui();renderHist();paint();saveGame()}
-function ui(msg){{const hb=document.getElementById('hint');if(hb)hb.disabled=!!net||over||puzzleMode||(botOn()&&turn=='b')}if(puzHome&&document.body.dataset.view=='home'){puzMsg=msg||'';const pm=document.getElementById('pz-msg');if(pm)pm.textContent=msg||'Clique une pièce blanche, puis la case où elle va.'}
+function ui(msg){if(tutoMode){tutoRender(msg);return}
+{const hb=document.getElementById('hint');if(hb)hb.disabled=!!net||over||puzzleMode||(botOn()&&turn=='b')}if(puzHome&&document.body.dataset.view=='home'){puzMsg=msg||'';const pm=document.getElementById('pz-msg');if(pm)pm.textContent=msg||'Clique une pièce blanche, puis la case où elle va.'}
   $('turn').textContent=puzBig?(over?'Puzzle résolu':'Puzzle du jour'):over?'Partie terminée':turn=='w'?'Blancs':'Noirs';$('dot').className='dot '+turn;$('msg').textContent=msg||'';$('mode').textContent=net?'en ligne':botOn()?'contre bot '+BOT[botLvl].n.toLowerCase():'à deux';renderPlayers()}
 const GLW={Q:'♕',R:'♖',B:'♗',U:'✧',N:'♘',P:'♙'},INI={Q:1,R:2,B:2,U:2,N:2,P:10},GL={Q:'♛',R:'♜',B:'♝',U:'✦',N:'♞',P:'♟'},PV={Q:9,R:5,B:3,U:4,N:3,P:1};
 function renderCaps(){if(!ST)return;const cnt={w:{},b:{}};for(const p of ST.m.values())cnt[p.s][p.t]=(cnt[p.s][p.t]||0)+1;
@@ -875,6 +900,7 @@ function paint(){
   for(const m of cellMeshes){const {x,y,z,base,bd}=m.userData;let c=base,op=.8,em=.12;
     if(lm&&((lm.k=='p'&&(eq(lm.f,x,y,z)||eq(lm.t,x,y,z)))||(lm.k=='b'&&bd==lm.id))){c=0xffe600;op=1;em=.55}
     if(selB&&bd==selB){c=0xffe08a;op=.95}
+    if(tutoMode){const L=LESSONS[tutoI];if(!tutoDone&&L.goal.cell&&eq(L.goal.cell,x,y,z)){c=0xffc83d;op=1;em=.65}if(tutoMain&&!sel&&!tutoDone&&eq(tutoMain,x,y,z)){c=0x9fd4ff;op=1;em=.45}}
     if(eq(sel,x,y,z)){c=0x4aa8ff;op=1;em=.5}
     if(hintMv&&(eq(hintMv.f,x,y,z)||eq(hintMv.t,x,y,z))){c=0x2ee87a;op=1;em=.55}
     if(chkK&&eq(chkK,x,y,z)){c=0xff2d3d;op=1;em=.7}
@@ -964,7 +990,7 @@ function commit(m,remote){buzz(cap0(m)?[14,40,14]:12);
   if(has)sfx(chk?'check':cap?'cap':'move');
   if(!has){over=true;const res=chk?(turn=='w'?'b':'w'):'d';finish(res);ui(chk?'Échec et mat ! '+pname(res)+' gagne':'Pat : partie nulle');showEnd(res,chk?'Échec et mat':'Pat')}else ui(chk?'Échec !':'');
   if(chk)hist[hist.length-1].txt+=has?'+':'#';renderHist();paint();saveGame();botNext()}
-function play(x,y,z){const p=ST.m.get(key(x,y,z));if(!(hintMv&&sel&&x==hintMv.t[0]&&y==hintMv.t[1]&&z==hintMv.t[2]))hintMv=null;
+function play(x,y,z){if(tutoMode){tutoPlay(x,y,z);return}const p=ST.m.get(key(x,y,z));if(!(hintMv&&sel&&x==hintMv.t[0]&&y==hintMv.t[1]&&z==hintMv.t[2]))hintMv=null;
   if(sel&&legal.find(t=>t[0]==x&&t[1]==y&&t[2]==z)){commit({k:'p',f:sel,t:[x,y,z]});return}
   if(p&&p.s==turn&&sel&&sel[0]==x&&sel[1]==y&&sel[2]==z){sel=null;legal=[];ui('');paint();return}
   if(p&&p.s==turn){sel=[x,y,z];selB=null;slots=[];legal=legalAll(ST,turn).filter(m=>m.k=='p'&&m.f[0]==x&&m.f[1]==y&&m.f[2]==z).map(m=>m.t);ui(LN[p.t]+' '+sq(sel)+' : '+(legal.length?legal.length+' coup(s)':'aucun coup possible'))}
@@ -1001,18 +1027,93 @@ function botPick(){const cfg=BOT[botLvl];let best=null,bs=-1e9;
   return best}
 function botNext(){if(!botOn()||over||turn!='b')return;thinking=true;const pre=$('msg').textContent;ui((pre?pre+' · ':'')+'Le bot réfléchit…');
   clearTimeout(botT);botT=setTimeout(()=>{const m=botPick();thinking=false;if(over||!m)return;commit(m)},380)}
-document.getElementById('undo').onclick=()=>{if(puzBig){loadHomePuzzle();puzHome=false;paint();ui('Puzzle du jour : les Blancs font mat en un coup.');return}undo()};
+document.getElementById('undo').onclick=()=>{if(tutoMode){tutoLoad(tutoI);return}if(puzBig){loadHomePuzzle();puzHome=false;paint();ui('Puzzle du jour : les Blancs font mat en un coup.');return}undo()};
 $('mode').title='Changer d’adversaire';$('mode').style.cursor='pointer';$('mode').onclick=()=>{if(puzBig)return;if(net){netOpen();return}const o=[1,2,3,0],n=o[(o.indexOf(botLvl)+1)%4];if(hist.length&&!over&&!confirm('Changer d’adversaire et recommencer la partie ?'))return;$('opp').value=String(n);$('opp').onchange({target:$('opp')})};
 const goCam=(a,e,d)=>{tw={a:a??(tw?tw.a:az),e:e??(tw?tw.e:el),d:d??(tw?tw.d:dist)}};
 $('v-l').onclick=()=>goCam((tw?tw.a:az)+Math.PI/4);$('v-r').onclick=()=>goCam((tw?tw.a:az)-Math.PI/4);$('v-top').onclick=()=>goCam(Math.round(az/(Math.PI/2))*Math.PI/2,1.38);$('v-side').onclick=()=>goCam(Math.PI/2,.1);
 $('v-home').onclick=()=>{zoomed=false;const d=Math.max(25,17/Math.min(cam.aspect,1.6)*1.1);goCam(az-Math.round((az-homeAz())/(2*Math.PI))*2*Math.PI,.5,d)};$('v-in').onclick=()=>{zoomed=true;goCam(null,null,Math.max(8,(tw?tw.d:dist)-3))};$('v-out').onclick=()=>{zoomed=true;goCam(null,null,Math.min(40,(tw?tw.d:dist)+3))};
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t==b));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==b.dataset.t))});
-document.getElementById('reset').onclick=()=>{if(puzBig){quitBigPuzzle();return}newGame()};
+document.getElementById('reset').onclick=()=>{if(tutoMode){tutoNext();return}if(puzBig){quitBigPuzzle();return}newGame()};
 window.__eng={newState,legalAll,applyMove,findK,attacked,cellsOf,key};
-window.__dbg={get anims(){return anims.length},botPick,setLvl:v=>{botLvl=v},get ST(){return ST},set ST(v){ST=v},play,get sel(){return sel},get legal(){return legal},get marks(){return ghostGroup.children.length},get hist(){return hist.length}};
+window.__dbg={tuto:{start:i=>startTuto(i),get i(){return tutoI},get done(){return tutoDone},get n(){return LESSONS.length},get lessons(){return LESSONS},load:i=>tutoLoad(i)},get anims(){return anims.length},botPick,setLvl:v=>{botLvl=v},get ST(){return ST},set ST(v){ST=v},play,get sel(){return sel},get legal(){return legal},get marks(){return ghostGroup.children.length},get hist(){return hist.length}};
 window.game={moves:()=>legal.map(t=>t.slice()),slots:()=>slots.slice(),legalAll:s=>legalAll(ST,s).length,count:()=>ST.m.size,play:(x,y,z)=>play(x,y,z),selBoard:id=>selBoard(id),pickSlot:i=>commit({k:'b',id:selB,x0:slots[i].x0,y0:slots[i].y0,z:slots[i].z}),cam:()=>({az,el,dist}),all:()=>legalAll(ST,turn).length,doMove:i=>commit(legalAll(ST,turn)[i]),turn:()=>turn,az:v=>{az=v;updCam()},el:v=>{el=v;updCam()},dist:v=>{dist=v;updCam()},tx:v=>{target.x=v;updCam()}};
 function buildHero(){const g=boardGroup.clone(true);g.traverse(o=>{if(o.material&&o.material.isMeshStandardMaterial)o.material=o.material.clone()});scene2.add(g);
   for(const [k,p] of newState().m){const [x,y,z]=kx(k);const o=makePiece(p.t,p.s);o.position.copy(wp(x,y,z));o.position.y+=.03;if(p.s=='b')o.rotation.y=Math.PI;scene2.add(o)}}
+// ---------- tutoriel interactif ----------
+const LESSONS=[
+ {id:'roi',title:'Le roi et les cases',main:[2,2,0],pieces:[[2,2,0,'K','w']],goal:{type:'reach',cell:[2,2,1]},
+  intro:'Bienvenue ! Une case s’écrit niveau + colonne + rangée. Ton roi est en Ac3 (niveau A). Monte-le d’un étage, sur la case dorée Bc3.',
+  done:'Bravo ! Le roi avance d’une case dans toutes les directions, y compris vers le haut et le bas.'},
+ {id:'tour',title:'La tour',main:[0,0,0],pieces:[[0,0,0,'R','w']],goal:{type:'reach',cell:[0,0,4]},
+  intro:'La tour glisse en ligne droite sur les trois axes : colonne, rangée… et niveau. Envoie-la tout en haut, sur la case dorée Ea1.',
+  done:'Parfait : la tour traverse tous les étages d’un seul coup.'},
+ {id:'fou',title:'Le fou',main:[0,0,0],pieces:[[0,0,0,'B','w']],goal:{type:'reach',cell:[2,0,2]},
+  intro:'Le fou glisse en diagonale. En 3D, une diagonale peut aussi changer d’étage. Rejoins la case dorée Cc1.',
+  done:'Bien joué ! Ce fou a avancé d’une colonne et d’un niveau à la fois.'},
+ {id:'licorne',title:'La licorne',main:[0,0,0],pieces:[[0,0,0,'U','w']],goal:{type:'reach',cell:[4,4,4]},
+  intro:'La licorne est la pièce propre au jeu en 3D : elle glisse en diagonale à travers les trois axes à la fois. Va jusqu’au coin opposé, en Ee5.',
+  done:'Magique ! En un seul coup, elle a traversé tout le cube.'},
+ {id:'cavalier',title:'Le cavalier',main:[0,0,0],pieces:[[0,0,0,'N','w'],[0,0,1,'P','w'],[0,1,1,'P','w']],goal:{type:'reach',cell:[0,1,2]},
+  intro:'Le cavalier saute en « L » : deux cases dans une direction, puis une dans une autre. Il passe par-dessus les pièces. Rejoins la case dorée Ca2.',
+  done:'Joli saut ! Il est la seule pièce qui peut passer par-dessus les autres.'},
+ {id:'pion1',title:'Le pion avance',main:[2,1,1],pieces:[[2,1,1,'P','w']],goal:{type:'reach',cell:[2,1,2]},
+  intro:'Le pion avance d’une seule case : vers la rangée suivante, ou vers l’étage du dessus. Cette fois, monte-le d’un étage, sur la case dorée Cc2.',
+  done:'Voilà ! Un pion peut avancer d’une rangée ou d’un étage.'},
+ {id:'pion2',title:'Le pion prend',main:[2,1,1],pieces:[[2,1,1,'P','w'],[3,2,1,'P','b']],goal:{type:'capture',cell:[3,2,1]},
+  intro:'Le pion prend en diagonale vers l’avant, jamais tout droit. Capture le pion noir, entouré en rouge.',
+  done:'Bien vu ! Au bout du plateau, ou du dernier étage, un pion devient une dame.'},
+ {id:'dame',title:'La dame',main:[0,0,0],pieces:[[0,0,0,'Q','w'],[3,3,3,'N','b']],goal:{type:'capture',cell:[3,3,3]},
+  intro:'La dame réunit la tour, le fou et la licorne : c’est la pièce la plus forte. Prends le cavalier noir, tout là-haut.',
+  done:'Quelle puissance ! La dame attaque dans les 26 directions.'},
+ {id:'mat',title:'Échec et mat',main:null,pieces:[[2,1,0,'K','w'],[1,2,3,'Q','w'],[2,4,2,'R','w'],[4,2,1,'K','b']],goal:{type:'mate'},
+  intro:'Le but du jeu : mettre le roi noir en échec et mat, c’est-à-dire l’attaquer sans qu’il puisse s’échapper. Trouve le coup qui fait mat en un coup.',
+  done:'Échec et mat ! Tu connais maintenant toutes les pièces. À toi de jouer !'}];
+let tutoMode=false,tutoI=0,tutoDone=false,tutoMain=null,tutoLock=false;
+const tutoStore=()=>store.get('c3d-tuto',{done:[]});
+const tutoCount=()=>tutoStore().done.filter(i=>LESSONS.some(l=>l.id==i)).length;
+function tutoLoad(i){tutoI=Math.max(0,Math.min(LESSONS.length-1,i));const L=LESSONS[tutoI];
+  const m=new Map();for(const [x,y,z,t,s] of L.pieces)m.set(key(x,y,z),{t,s});
+  ST={m,bd:[]};turn='w';sel=null;legal=[];selB=null;slots=[];over=false;hist=[];eloDone=true;deltas={w:null,b:null};
+  tutoDone=false;tutoLock=false;tutoMain=L.main?L.main.slice():null;document.body.classList.remove('tdone');
+  $('endc').classList.remove('on');stage.querySelectorAll('.pzfx').forEach(e=>e.remove());sync();ui();paint();goCam(homeAz(),.5)}
+function startTuto(i){if(net){toast('Termine d’abord ta partie en ligne.');return}
+  if(i===undefined){const d=tutoStore().done;i=LESSONS.findIndex(l=>!d.includes(l.id));if(i<0)i=0}
+  if(!tutoMode){if(document.body.dataset.view=='home'&&puzHome){/* l'état du puzzle sera remplacé */}tutoMode=true;puzzleMode=true;puzHome=false;puzBig=false;document.body.classList.remove('pzbig');
+    document.body.classList.add('tuto');const s=document.querySelector('#status small');if(s)s.textContent='Tutoriel'}
+  setView('play',true);if(location.hash!=='#/tutoriel')history.replaceState(null,'','#/tutoriel');
+  az=homeAz();el=.5;zoomed=false;tw=null;fit();tutoLoad(i)}
+function endTuto(){if(!tutoMode)return;tutoMode=false;puzzleMode=false;document.body.classList.remove('tuto','tdone');
+  const s=document.querySelector('#status small');if(s)s.textContent='Au trait';
+  if(saved){const c=saved;saved=null;restore(c)}else init()}
+function tutoRender(msg){const L=LESSONS[tutoI];$('turn').textContent='Leçon '+(tutoI+1)+' sur '+LESSONS.length+' · '+L.title;$('dot').className='dot w';
+  $('msg').textContent=msg||(tutoDone?L.done:L.intro);
+  const d=tutoStore().done;$('tdots').innerHTML=LESSONS.map((l,i)=>'<button class="td'+(d.includes(l.id)?' ok':'')+(i==tutoI?' cur':'')+'" data-i="'+i+'" aria-label="Leçon '+(i+1)+'"></button>').join('');
+  $('tdots').querySelectorAll('button').forEach(b=>b.onclick=()=>tutoLoad(+b.dataset.i));
+  $('tlist').innerHTML=LESSONS.map((l,i)=>'<button class="tli'+(d.includes(l.id)?' ok':'')+(i==tutoI?' cur':'')+'" data-i="'+i+'"><i>'+(d.includes(l.id)?'✓':i+1)+'</i><span>'+l.title+'</span></button>').join('');
+  $('tlist').querySelectorAll('button').forEach(b=>b.onclick=()=>tutoLoad(+b.dataset.i));
+  document.body.classList.toggle('tlast',tutoI==LESSONS.length-1)}
+const same3=(a,b)=>a&&b&&a[0]==b[0]&&a[1]==b[1]&&a[2]==b[2];
+function tutoPlay(x,y,z){if(tutoDone||tutoLock)return;const L=LESSONS[tutoI],c=[x,y,z],p=ST.m.get(key(x,y,z));
+  if(sel&&legal.find(t=>same3(t,c))){tutoMove(sel,c);return}
+  if(p&&p.s=='w'){
+    if(L.main&&!same3(c,tutoMain)){sel=null;legal=[];ui('Dans cette leçon, utilise la pièce surlignée en bleu.');paint();return}
+    if(sel&&same3(sel,c)){sel=null;legal=[];ui();paint();return}
+    sel=c;legal=pseudo(ST,x,y,z);ui(legal.length?LN[p.t]+' '+sq(c)+' : choisis une case marquée.':'Cette pièce ne peut pas bouger.');paint();return}
+  sel=null;legal=[];ui();paint()}
+function tutoMove(f,t){const L=LESSONS[tutoI],m={k:'p',f,t};
+  const capObj=pieceObjs.find(o=>same3([o.userData.cell.x,o.userData.cell.y,o.userData.cell.z],t)),cap=ST.m.get(key(...t));
+  ST=applyMove(ST,m);if(tutoMain&&same3(f,tutoMain))tutoMain=t.slice();
+  sel=null;legal=[];sync();animMove(m,capObj);sfx(cap?'cap':'move');buzz(cap?[14,40,14]:12);
+  let ok=false;
+  if(L.goal.type=='mate'){const k=findK(ST,'b');ok=!!k&&attacked(ST,k,'w')&&legalAll(ST,'b').length==0}
+  else ok=same3(t,L.goal.cell);
+  if(ok){tutoDone=true;const d=tutoStore();if(!d.done.includes(L.id)){d.done.push(L.id);store.set('c3d-tuto',d)}
+    document.body.classList.add('tdone');ui();paint();puzFx(true);if(typeof onTutoDone==='function')onTutoDone(L.id,tutoCount());return}
+  if(L.goal.type=='mate'){tutoLock=true;ui('Ce n’est pas mat : le roi noir peut encore s’échapper. On recommence !');paint();puzFx(false);setTimeout(()=>{if(tutoMode&&tutoI==LESSONS.indexOf(L))tutoLoad(tutoI)},1300);return}
+  ui('Pas tout à fait : l’objectif est la case dorée. Tu peux continuer à déplacer la pièce.');paint()}
+function tutoNext(){if(!tutoDone){endTuto();setView('home');return}
+  if(tutoI>=LESSONS.length-1){endTuto();setView('home');toast('Tutoriel terminé : bravo !');return}
+  tutoLoad(tutoI+1)}
 applyMode();buildRules();init();booted=true;loadGame();setTimeout(sbFlush,1500);buildHero();if(location.search.includes('galerie'))pieceObjs.forEach(o=>o.visible=false);paint();
 
 // ---------- navigation, thème, accueil, classement ----------
@@ -1129,14 +1230,14 @@ function buildHome(){
   $('pz-big').onclick=openBigPuzzle;
   $('pz-share').onclick=async e=>{const t='Échecs à trois dimensions · Puzzle n°'+n+(solvedToday?(z.first?' ✓ du premier coup':' ✓'):' : mat en un coup')+' '+location.origin+location.pathname;
     try{await navigator.clipboard.writeText(t);e.target.textContent='Copié'}catch(err){e.target.textContent='Copie impossible'}setTimeout(()=>e.target.textContent='Partager',1600)};
-  renderRankCard();refreshWorld();
+  renderRankCard();refreshWorld();tutoBtn();
   const gs=store.get('c3d-games',[]).slice(0,5);
   $('c-games').innerHTML='<div class="hd"><h3>Tes parties</h3></div>'+(gs.length?'<div class="grow">'+gs.map(g=>'<div class="mini"><div class="nm">'+esc(g.txt)+'<small>'+esc(g.opp)+' · '+g.d+' · '+g.n+' coups</small></div>'+(g.delta!==null?'<span class="dl '+(g.delta>0?'up':g.delta<0?'dn':'eq')+'">'+(g.delta>0?'+':g.delta<0?'−':'±')+Math.abs(g.delta)+'</span>':'')+'</div>').join('')+'</div>':'<p class="tx grow">Joue une partie pour la retrouver ici. Il n’y a pas de compte : tes parties et ton ELO restent dans ce navigateur.</p>')+'<button class="wbtn full pri" id="gm-go" style="margin-top:12px">Jouer une partie</button>';
   $('gm-go').onclick=()=>startMode(botOn()?botLvl:2)}
 function logGame(res,delta){const g=store.get('c3d-games',[]);
   const bot=botOn();const txt=bot?(res=='w'?'Victoire':res=='b'?'Défaite':'Nulle'):(res=='d'?'Nulle':(res=='w'?pname('w'):pname('b'))+' gagne');
   const d=new Date();g.unshift({txt,opp:'contre '+pname('b'),d:String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0'),n:hist.length,delta:bot?delta:null});store.set('c3d-games',g.slice(0,20))}
-function puzFx(ok){sfx(ok?'ok':'bad');buzz(ok?[20,60,20,60,40]:[70]);const h=puzBig?$('stage'):$('pz-board');if(!h)return;h.classList.remove('bad');void h.offsetWidth;if(!ok)h.classList.add('bad');
+function puzFx(ok){sfx(ok?'ok':'bad');buzz(ok?[20,60,20,60,40]:[70]);const h=(puzBig||tutoMode)?$('stage'):$('pz-board');if(!h)return;h.classList.remove('bad');void h.offsetWidth;if(!ok)h.classList.add('bad');
   h.querySelectorAll('.pzfx').forEach(e=>e.remove());const d=document.createElement('div');d.className='pzfx '+(ok?'good':'bad');
   const C=['#22b36b','#e0679c','#f3c73f','#1f7a8c','#7aa7ff'];
   d.innerHTML='<div class="ring">'+(ok?'✓':'✗')+'</div><div class="lbl">'+(ok?'Réussi !':'Raté, réessaie')+'</div>'+(ok?Array.from({length:40},(_,i)=>{const a=Math.random()*6.283,r=80+Math.random()*130;return '<i class="cf" style="--dx:'+(Math.cos(a)*r).toFixed(0)+'px;--dy:'+(Math.sin(a)*r-30).toFixed(0)+'px;--r:'+(Math.random()*720|0)+'deg;background:'+C[i%5]+';animation-delay:'+(Math.random()*.2).toFixed(2)+'s"></i>'}).join(''):'');
@@ -1157,19 +1258,20 @@ function capture(){return {ST,turn,hist:hist.slice(),over,eloDone,deltas:{...del
 function restore(c){ST=c.ST;turn=c.turn;hist=c.hist;over=c.over;eloDone=c.eloDone;deltas=c.deltas;sel=null;legal=[];selB=null;slots=[];puzzleMode=false;puzHome=false;sync();ui();renderHist();paint();botNext()}
 function setView(v,quiet){
   const prev=document.body.dataset.view;
-  if(prev=='play'&&v!='play'&&!puzHome&&!puzBig)saved=capture();
+  if(tutoMode&&v!='play')endTuto();
+  if(prev=='play'&&v!='play'&&!puzHome&&!puzBig&&!tutoMode)saved=capture();
   if(v!='play'&&puzBig){puzBig=false;document.body.classList.remove('pzbig')}
   document.body.dataset.view=v;
   document.querySelectorAll('#nav a.lk,#tabbar a').forEach(a=>a.classList.toggle('on',a.dataset.v==v));
   heroMode=v=='home';
   if(v=='home'){$('disc').appendChild(ren2.domElement);if(!puzHome)loadHomePuzzle();buildHome();fit2()}
   else{stage.appendChild(ren.domElement);if(ren2.domElement.parentElement)ren2.domElement.remove();
-    if(v=='play'){if(puzBig){puzHome=false;puzzleMode=true}else if(puzHome){puzHome=false;puzzleMode=false;if(saved){const c=saved;saved=null;restore(c)}else init()}az=homeAz();el=.5;zoomed=false;tw=null}
+    if(v=='play'){if(tutoMode){}else if(puzBig){puzHome=false;puzzleMode=true}else if(puzHome){puzHome=false;puzzleMode=false;if(saved){const c=saved;saved=null;restore(c)}else init()}az=homeAz();el=.5;zoomed=false;tw=null}
     if(v=='rank')buildRank()}
   fit();if(typeof paint==='function'&&typeof ST!=='undefined'&&ST)paint();
   if(v=='play'&&netQ.length){const q=netQ;netQ=[];q.forEach(onNet)}
   if(!quiet){const h=v=='home'?'#/':v=='play'?'#/jouer':v=='rules'?'#/regles':'#/classement';if(location.hash!==h)history.replaceState(null,'',h)}}
-function route(){const h=location.hash;if(h.startsWith('#/puzzle')){goPuzzle();return}const j=h.match(/^#\/ami\/([A-Za-z0-9]{6})/);if(j){setView('home',true);history.replaceState(null,'','#/');netOpen();netJoin(j[1].toUpperCase());return}
+function route(){const h=location.hash;if(h.startsWith('#/puzzle')){goPuzzle();return}if(h.startsWith('#/tutoriel')){startTuto();return}const j=h.match(/^#\/ami\/([A-Za-z0-9]{6})/);if(j){setView('home',true);history.replaceState(null,'','#/');netOpen();netJoin(j[1].toUpperCase());return}
   setView(h.startsWith('#/jouer')?'play':h.startsWith('#/classement')?'rank':h.startsWith('#/regles')?'rules':'home',true)}
 window.addEventListener('hashchange',route);
 document.querySelectorAll('#nav a.lk,#tabbar a').forEach(a=>a.onclick=e=>{e.preventDefault();if(a.dataset.v=='puz')goPuzzle();else setView(a.dataset.v)});
@@ -1184,6 +1286,8 @@ function startMode(lvl){netAbortAll();const want=lvl===undefined?(botOn()?botLvl
 $('h-bot').onclick=()=>startMode(botOn()?botLvl:2);
 $('h-two').onclick=()=>startMode(0);
 $('h-rules').onclick=()=>setView('rules');
+$('h-tuto').onclick=()=>startTuto();
+function tutoBtn(){const n=tutoCount();$('h-tuto-t').textContent=n>=LESSONS.length?'Revoir le tutoriel':n?'Continuer le tutoriel · '+n+'/'+LESSONS.length:'Apprendre en jouant'}
 // ---------- jouer avec un ami (connexion directe navigateur à navigateur, sans compte) ----------
 const NETCFG=(()=>{const q=new URLSearchParams(location.search).get('ph');if(!q)return {};const [h,p]=q.split(':');return {host:h,port:+p||9000,path:'/',secure:false}})();
 const netCode=()=>{const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<6;i++)c+=A[Math.random()*A.length|0];return c};
