@@ -198,7 +198,7 @@ body[data-view=home] #home-view,body[data-view=rank] #rank-view,body[data-view=r
 @media(max-width:860px){.hero{grid-template-columns:1fr;padding-top:28px}.feats{grid-template-columns:1fr}#nav a.lk[data-v=rank]{display:none}}
 
 #tabbar{display:none}
-body.pzbig #resign,body.pzbig #mode,body.pzbig .pbar{display:none}
+body.pzbig #resign,body.pzbig #mode,body.pzbig .pbar,body.pzbig #mstrip{display:none}
 body.pzbig #undo{font-size:0}body.pzbig #undo:after{content:"↺ Recommencer";font-size:13px}
 body.pzbig #reset{font-size:0}body.pzbig #reset:after{content:"Quitter le puzzle";font-size:13px}
 body.pzbig .acts{grid-template-columns:1fr 1fr}body.pzbig #hint{display:none}
@@ -409,6 +409,15 @@ body.rp .acts #reset{grid-column:auto!important}
 .mini .rv{color:var(--acc);font-size:12px;margin-left:8px}
 .endbox .rvw{width:100%;margin:0 0 8px;min-height:44px;color:var(--acc2);border-color:color-mix(in srgb,var(--acc) 40%,var(--line))}
 @media(max-width:640px){body.rp #rpbar{bottom:8px;width:calc(100% - 76px);padding:4px 10px 4px 6px}#rpbar button{width:34px;height:34px}#rp-play{width:38px!important;height:38px!important}#rp-lbl{display:none}body.rp #vtools{bottom:68px}}
+.card .hd .pills{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.pill.tier{font-weight:800}.pill.tier.t0{color:#18864b;border-color:#bfe6cf;background:#e9f8ef}.pill.tier.t1{color:#9a6a0b;border-color:#f0dba6;background:#fdf4dc}.pill.tier.t2{color:#b53a3a;border-color:#f2c4c4;background:#fdeaea}
+:root[data-theme=dark] .pill.tier.t0{background:#14301f;border-color:#235a3a;color:#74c9a5}:root[data-theme=dark] .pill.tier.t1{background:#33290f;border-color:#5b4a1b;color:#e8c36a}:root[data-theme=dark] .pill.tier.t2{background:#3a1b1b;border-color:#6a2d2d;color:#f08a8a}
+.plink{border:0;background:transparent;color:var(--acc2);font:700 13px Inter,system-ui,sans-serif;padding:0 0 8px;text-align:left;cursor:pointer}
+.pzh{display:flex;gap:6px;justify-content:space-between;margin:0 0 12px}
+.pzd{flex:1;min-width:0;border:1px solid var(--line);background:var(--card);color:var(--mut);border-radius:12px;padding:6px 0 5px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;font-family:inherit}
+.pzd span{font:700 11px ui-monospace,Menlo,monospace}.pzd i{font-style:normal;font-weight:800;font-size:14px;line-height:16px;height:16px;width:16px;border-radius:50%;display:grid;place-items:center}
+.pzd.g1 i{background:#22b36b;color:#fff}.pzd.g2 i{background:#9bd8b7;color:#0e5a33}
+.pzd.now span{color:var(--acc2)}.pzd.sel{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 20%,transparent);color:var(--ink)}
 </style></head><body>
 <header id="nav">
   <a class="logo2" href="#/"><i><img src="favicon.svg" alt=""></i><span>Échecs 3D</span></a>
@@ -813,7 +822,7 @@ function buildRules(){const th=thumbs();
   $('rules-page').querySelectorAll('.rtoc a').forEach(a=>a.onclick=e=>{e.preventDefault();const t=document.querySelector(a.getAttribute('href'));if(t)t.scrollIntoView({behavior:'smooth',block:'start'})})}
 // ---------- état du jeu ----------
 let ST,turn,sel,legal,over,pieceObjs=[],hist=[],selB=null,slots=[];
-let puzBig=false,puzzleMode=false,puzErr=0,puzHome=false,puzMsg='',saved=null;
+let puzBig=false,puzzleMode=false,puzErr=0,puzHome=false,puzMsg='',saved=null,puzDay=0,puzDef=null,puzStage=1,puzBusy=false;
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const key=(x,y,z)=>x+','+y+','+z;
 const kx=k=>[k.charCodeAt(0)-48,k.charCodeAt(2)-48,k.charCodeAt(4)-48];
@@ -908,7 +917,7 @@ function sync(){buildBoards();pieceObjs.forEach(o=>scene.remove(o));pieceObjs=[]
 function init(){
   puzzleMode=false;puzHome=false;puzBig=false;document.body.classList.remove('pzbig');document.body.classList.remove('puz');$('endc').classList.remove('on');
   ST=newState();turn='w';sel=null;legal=[];selB=null;slots=[];over=false;hist=[];clearTimeout(botT);thinking=false;eloDone=false;deltas={w:null,b:null};
-  hintMv=null;archived=false;gameStart=Date.now();sync();ui();renderHist();saveGame()}
+  hintMv=null;puzBusy=false;archived=false;gameStart=Date.now();sync();ui();renderHist();saveGame()}
 const RING_G=new THREE.TorusGeometry(.43,.05,10,40),RING_M=new THREE.MeshBasicMaterial({color:0xe02b3a,depthTest:false,transparent:true}),DOT_G=new THREE.CylinderGeometry(.14,.14,.03,24),DOT_M=new THREE.MeshBasicMaterial({color:0x2b2b30,transparent:true,opacity:.55,depthTest:false});
 const ghostGroup=new THREE.Group();scene.add(ghostGroup);const ghostMeshes=[];
 function paint(){
@@ -1012,7 +1021,7 @@ function commit(m,remote){buzz(cap0(m)?[14,40,14]:12);
   if(has)sfx(chk?'check':cap?'cap':'move');
   if(!has){over=true;const res=chk?(turn=='w'?'b':'w'):'d';finish(res);ui(chk?'Échec et mat ! '+pname(res)+' gagne':'Pat : partie nulle');showEnd(res,chk?'Échec et mat':'Pat')}else ui(chk?'Échec !':'');
   if(chk)hist[hist.length-1].txt+=has?'+':'#';renderHist();paint();saveGame();botNext()}
-function play(x,y,z){if(tutoMode){tutoPlay(x,y,z);return}if(rpMode)return;const p=ST.m.get(key(x,y,z));if(!(hintMv&&sel&&x==hintMv.t[0]&&y==hintMv.t[1]&&z==hintMv.t[2]))hintMv=null;
+function play(x,y,z){if(tutoMode){tutoPlay(x,y,z);return}if(rpMode||puzBusy)return;const p=ST.m.get(key(x,y,z));if(!(hintMv&&sel&&x==hintMv.t[0]&&y==hintMv.t[1]&&z==hintMv.t[2]))hintMv=null;
   if(sel&&legal.find(t=>t[0]==x&&t[1]==y&&t[2]==z)){commit({k:'p',f:sel,t:[x,y,z]});return}
   if(p&&p.s==turn&&sel&&sel[0]==x&&sel[1]==y&&sel[2]==z){sel=null;legal=[];ui('');paint();return}
   if(p&&p.s==turn){sel=[x,y,z];selB=null;slots=[];legal=legalAll(ST,turn).filter(m=>m.k=='p'&&m.f[0]==x&&m.f[1]==y&&m.f[2]==z).map(m=>m.t);ui(LN[p.t]+' '+sq(sel)+' : '+(legal.length?legal.length+' coup(s)':'aucun coup possible'))}
@@ -1049,7 +1058,7 @@ function botPick(){const cfg=BOT[botLvl];let best=null,bs=-1e9;
   return best}
 function botNext(){if(!botOn()||over||turn!='b')return;thinking=true;const pre=$('msg').textContent;ui((pre?pre+' · ':'')+'Le bot réfléchit…');
   clearTimeout(botT);botT=setTimeout(()=>{const m=botPick();thinking=false;if(over||!m)return;commit(m)},380)}
-document.getElementById('undo').onclick=()=>{if(rpMode){rpShare();return}if(tutoMode){tutoLoad(tutoI);return}if(puzBig){loadHomePuzzle();puzHome=false;paint();ui('Puzzle du jour : les Blancs font mat en un coup.');return}undo()};
+document.getElementById('undo').onclick=()=>{if(rpMode){rpShare();return}if(tutoMode){tutoLoad(tutoI);return}if(puzBig){loadHomePuzzle(puzDay);puzHome=false;paint();ui(puzIntro());return}undo()};
 $('mode').title='Changer d’adversaire';$('mode').style.cursor='pointer';$('mode').onclick=()=>{if(puzBig)return;if(net){netOpen();return}const o=[1,2,3,0],n=o[(o.indexOf(botLvl)+1)%4];if(hist.length&&!over&&!confirm('Changer d’adversaire et recommencer la partie ?'))return;$('opp').value=String(n);$('opp').onchange({target:$('opp')})};
 const goCam=(a,e,d)=>{tw={a:a??(tw?tw.a:az),e:e??(tw?tw.e:el),d:d??(tw?tw.d:dist)}};
 $('v-l').onclick=()=>goCam((tw?tw.a:az)+Math.PI/4);$('v-r').onclick=()=>goCam((tw?tw.a:az)-Math.PI/4);$('v-top').onclick=()=>goCam(Math.round(az/(Math.PI/2))*Math.PI/2,1.38);$('v-side').onclick=()=>goCam(Math.PI/2,.1);
@@ -1057,7 +1066,7 @@ $('v-home').onclick=()=>{zoomed=false;const d=Math.max(25,17/Math.min(cam.aspect
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t==b));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==b.dataset.t))});
 document.getElementById('reset').onclick=()=>{if(rpMode){endReplay();setView('home');return}if(tutoMode){tutoNext();return}if(puzBig){quitBigPuzzle();return}newGame()};
 window.__eng={newState,legalAll,applyMove,findK,attacked,cellsOf,key};
-window.__dbg={rp:{get mode(){return rpMode},get i(){return rpI},get n(){return rpHist.length},set:i=>rpSet(i),code:()=>rpG&&rpCode(rpG),start:g=>startReplay(g),from:c=>rpFromCode(c)},tuto:{start:i=>startTuto(i),get i(){return tutoI},get done(){return tutoDone},get n(){return LESSONS.length},get lessons(){return LESSONS},load:i=>tutoLoad(i)},get anims(){return anims.length},botPick,setLvl:v=>{botLvl=v},get ST(){return ST},set ST(v){ST=v},play,get sel(){return sel},get legal(){return legal},get marks(){return ghostGroup.children.length},get hist(){return hist.length}};
+window.__dbg={pick:d=>puzPick(d),loadPuz:def=>{loadHomePuzzle();puzDef=def;puzDay=dayIdx();ST=puzState(def);puzStage=1;puzErr=0;over=false;sync();paint()},puzSolved:()=>over&&puzzleMode,puzErr:()=>puzErr,puzStage:()=>puzStage,rp:{get mode(){return rpMode},get i(){return rpI},get n(){return rpHist.length},set:i=>rpSet(i),code:()=>rpG&&rpCode(rpG),start:g=>startReplay(g),from:c=>rpFromCode(c)},tuto:{start:i=>startTuto(i),get i(){return tutoI},get done(){return tutoDone},get n(){return LESSONS.length},get lessons(){return LESSONS},load:i=>tutoLoad(i)},get anims(){return anims.length},botPick,setLvl:v=>{botLvl=v},get ST(){return ST},set ST(v){ST=v},play,get sel(){return sel},get legal(){return legal},get marks(){return ghostGroup.children.length},get hist(){return hist.length}};
 window.game={moves:()=>legal.map(t=>t.slice()),slots:()=>slots.slice(),legalAll:s=>legalAll(ST,s).length,count:()=>ST.m.size,play:(x,y,z)=>play(x,y,z),selBoard:id=>selBoard(id),pickSlot:i=>commit({k:'b',id:selB,x0:slots[i].x0,y0:slots[i].y0,z:slots[i].z}),cam:()=>({az,el,dist}),all:()=>legalAll(ST,turn).length,doMove:i=>commit(legalAll(ST,turn)[i]),turn:()=>turn,az:v=>{az=v;updCam()},el:v=>{el=v;updCam()},dist:v=>{dist=v;updCam()},tx:v=>{target.x=v;updCam()}};
 function buildHero(){const g=boardGroup.clone(true);g.traverse(o=>{if(o.material&&o.material.isMeshStandardMaterial)o.material=o.material.clone()});scene2.add(g);
   for(const [k,p] of newState().m){const [x,y,z]=kx(k);const o=makePiece(p.t,p.s);o.position.copy(wp(x,y,z));o.position.y+=.03;if(p.s=='b')o.rotation.y=Math.PI;scene2.add(o)}}
@@ -1299,26 +1308,44 @@ function buildRank(){
 const PUZZLES=[[[2,1,0,"K","w"],[1,2,3,"Q","w"],[2,4,2,"R","w"],[4,2,1,"K","b"]],[[0,2,4,"K","w"],[1,3,1,"Q","w"],[3,1,1,"R","w"],[1,2,3,"N","w"],[0,0,0,"K","b"],[3,3,0,"B","b"],[2,0,3,"R","b"],[2,4,1,"N","b"]],[[4,0,3,"K","w"],[2,2,4,"Q","w"],[3,0,0,"R","w"],[2,0,0,"B","w"],[2,4,3,"K","b"]],[[1,3,1,"K","w"],[3,0,0,"Q","w"],[4,2,1,"R","w"],[1,1,1,"P","w"],[0,0,2,"K","b"],[3,2,3,"P","b"]],[[2,2,1,"K","w"],[1,2,2,"Q","w"],[4,0,4,"R","w"],[2,4,0,"K","b"],[1,3,4,"N","b"]],[[1,0,0,"K","w"],[3,3,2,"Q","w"],[4,0,2,"R","w"],[0,3,3,"B","w"],[0,3,4,"K","b"]],[[1,0,4,"K","w"],[2,3,4,"Q","w"],[2,2,1,"R","w"],[2,4,0,"K","b"],[0,1,3,"P","b"],[1,2,2,"N","b"],[0,0,0,"N","b"]],[[2,2,4,"K","w"],[3,3,0,"Q","w"],[4,1,4,"R","w"],[3,0,1,"B","w"],[0,1,4,"N","w"],[3,0,2,"K","b"],[0,3,1,"R","b"],[3,4,0,"R","b"]],[[3,4,3,"K","w"],[4,0,1,"Q","w"],[2,3,1,"R","w"],[3,3,4,"B","w"],[1,4,1,"N","w"],[4,2,2,"K","b"]],[[4,3,0,"K","w"],[3,2,4,"Q","w"],[0,1,4,"R","w"],[0,4,3,"N","w"],[1,1,1,"P","w"],[2,4,3,"K","b"],[3,2,2,"P","b"]],[[3,4,1,"K","w"],[4,0,3,"Q","w"],[1,3,1,"R","w"],[2,4,4,"N","w"],[0,3,3,"P","w"],[4,4,4,"K","b"],[3,1,1,"B","b"]],[[3,1,2,"K","w"],[0,2,3,"Q","w"],[3,2,2,"R","w"],[0,2,0,"N","w"],[3,3,3,"P","w"],[2,0,4,"K","b"]],[[2,2,1,"K","w"],[4,0,4,"Q","w"],[0,1,4,"R","w"],[2,4,1,"N","w"],[1,1,1,"P","w"],[1,4,0,"K","b"],[0,1,3,"B","b"],[0,2,1,"N","b"],[4,1,0,"B","b"]],[[0,2,3,"K","w"],[3,1,1,"Q","w"],[0,2,0,"R","w"],[0,4,3,"B","w"],[0,0,3,"K","b"],[1,1,3,"N","b"]],[[1,4,3,"K","w"],[2,1,2,"Q","w"],[0,2,4,"R","w"],[1,0,3,"N","w"],[2,3,2,"P","w"],[4,1,3,"K","b"],[1,1,0,"R","b"],[0,2,3,"P","b"],[1,0,4,"B","b"]],[[3,3,0,"K","w"],[0,3,0,"Q","w"],[3,1,2,"N","w"],[3,4,4,"K","b"],[3,1,3,"P","b"]],[[2,3,0,"K","w"],[3,1,3,"Q","w"],[2,2,0,"B","w"],[1,2,4,"N","w"],[4,3,1,"K","b"],[0,4,2,"B","b"],[1,1,3,"B","b"]],[[1,3,0,"K","w"],[1,3,3,"Q","w"],[2,3,2,"R","w"],[0,3,0,"N","w"],[2,1,2,"P","w"],[3,0,3,"K","b"],[0,0,2,"N","b"],[0,0,4,"B","b"],[0,4,4,"N","b"]],[[0,1,2,"K","w"],[0,0,0,"Q","w"],[3,4,1,"B","w"],[0,3,4,"N","w"],[4,3,0,"K","b"],[0,3,0,"N","b"],[2,1,4,"N","b"],[0,3,2,"P","b"]],[[4,4,4,"K","w"],[1,4,1,"Q","w"],[2,0,3,"R","w"],[3,1,4,"B","w"],[3,4,0,"K","b"],[1,1,1,"N","b"],[2,3,3,"P","b"]],[[0,3,4,"K","w"],[4,3,1,"Q","w"],[2,3,1,"R","w"],[3,1,4,"B","w"],[2,4,3,"K","b"],[1,1,2,"P","b"],[4,0,2,"B","b"]],[[0,2,2,"K","w"],[3,0,2,"Q","w"],[3,3,0,"N","w"],[4,0,0,"K","b"]],[[0,0,0,"K","w"],[2,2,1,"Q","w"],[0,4,3,"R","w"],[4,0,1,"N","w"],[1,2,3,"P","w"],[4,4,4,"K","b"]],[[3,1,0,"K","w"],[3,2,1,"Q","w"],[3,1,1,"R","w"],[1,3,3,"N","w"],[1,3,1,"P","w"],[0,2,0,"K","b"],[2,2,3,"P","b"]],[[1,3,1,"K","w"],[2,4,0,"Q","w"],[1,2,4,"B","w"],[1,2,0,"N","w"],[4,3,0,"K","b"],[3,4,4,"N","b"],[2,2,3,"P","b"],[0,1,3,"P","b"]],[[3,3,0,"K","w"],[2,1,3,"Q","w"],[0,1,0,"B","w"],[4,0,4,"K","b"]],[[3,3,2,"K","w"],[3,2,3,"Q","w"],[3,1,3,"N","w"],[3,1,1,"P","w"],[0,0,3,"K","b"],[2,2,2,"P","b"],[4,2,3,"B","b"],[4,1,0,"R","b"]],[[3,0,4,"K","w"],[1,1,1,"Q","w"],[0,1,2,"R","w"],[3,3,3,"B","w"],[4,0,2,"K","b"],[0,0,1,"N","b"],[3,0,2,"N","b"]],[[2,0,3,"K","w"],[2,4,3,"Q","w"],[4,3,3,"R","w"],[2,4,0,"B","w"],[4,2,4,"K","b"],[0,1,3,"P","b"],[3,1,3,"R","b"],[2,1,1,"P","b"]],[[2,3,3,"K","w"],[2,1,1,"Q","w"],[2,0,0,"R","w"],[1,2,3,"B","w"],[1,4,0,"N","w"],[0,3,4,"K","b"]],[[4,0,1,"K","w"],[1,2,2,"Q","w"],[3,1,1,"B","w"],[1,1,4,"K","b"],[3,2,3,"P","b"],[2,3,2,"P","b"]],[[3,2,4,"K","w"],[2,1,0,"Q","w"],[1,3,0,"R","w"],[4,3,1,"B","w"],[0,2,3,"P","w"],[4,2,1,"K","b"]],[[3,2,0,"K","w"],[2,3,1,"Q","w"],[2,1,3,"R","w"],[0,1,2,"N","w"],[0,4,4,"K","b"]],[[2,1,2,"K","w"],[1,4,3,"Q","w"],[3,1,4,"R","w"],[4,3,3,"P","w"],[4,2,1,"K","b"]],[[1,1,4,"K","w"],[2,2,4,"Q","w"],[3,0,0,"R","w"],[3,4,0,"B","w"],[0,2,3,"P","w"],[1,4,3,"K","b"]],[[0,0,4,"K","w"],[1,3,3,"Q","w"],[2,3,4,"R","w"],[2,1,2,"P","w"],[3,0,4,"K","b"],[2,4,4,"B","b"]],[[3,1,2,"K","w"],[0,0,1,"Q","w"],[2,1,4,"N","w"],[4,0,0,"K","b"],[1,4,2,"B","b"],[3,1,1,"P","b"],[0,1,4,"N","b"]],[[2,0,4,"K","w"],[1,1,0,"Q","w"],[4,1,1,"R","w"],[1,3,0,"B","w"],[2,2,1,"N","w"],[1,2,1,"P","w"],[4,0,4,"K","b"],[2,3,2,"B","b"],[4,3,0,"R","b"]],[[1,1,0,"K","w"],[1,3,1,"Q","w"],[4,3,2,"R","w"],[0,2,0,"B","w"],[1,1,3,"N","w"],[0,3,4,"K","b"],[2,2,3,"P","b"]],[[4,1,3,"K","w"],[0,1,4,"Q","w"],[4,3,0,"N","w"],[2,2,3,"P","w"],[2,0,4,"K","b"],[1,3,4,"B","b"],[4,2,1,"B","b"]],[[2,1,3,"K","w"],[2,3,2,"Q","w"],[0,4,1,"R","w"],[2,1,2,"B","w"],[2,2,1,"P","w"],[4,2,3,"K","b"]],[[1,2,1,"K","w"],[3,3,4,"Q","w"],[4,0,3,"R","w"],[2,1,0,"B","w"],[2,1,1,"N","w"],[4,2,2,"P","w"],[3,4,2,"K","b"],[0,0,4,"R","b"]],[[1,1,1,"K","w"],[1,3,4,"Q","w"],[3,1,3,"R","w"],[3,2,1,"B","w"],[2,1,2,"N","w"],[0,0,4,"K","b"]],[[0,3,1,"K","w"],[1,4,3,"Q","w"],[4,1,3,"B","w"],[2,0,1,"N","w"],[0,1,0,"K","b"],[4,3,3,"B","b"]],[[2,2,1,"K","w"],[0,1,0,"Q","w"],[0,2,1,"R","w"],[0,0,2,"N","w"],[2,4,0,"K","b"],[4,2,3,"P","b"],[0,1,1,"P","b"],[3,2,2,"R","b"]]];
 const dayIdx=()=>Math.floor((Date.now()-Date.UTC(2026,0,1))/864e5);
 const dayStr=()=>new Date().toISOString().slice(0,10);
-function puzState(i){const m=new Map();for(const [x,y,z,t,sd] of PUZZLES[i])m.set(key(x,y,z),{t,s:sd});return {m,bd:newState().bd}}
+const PUZ2=[[[0,4,1,"K","b"],[3,3,4,"K","w"],[1,2,1,"Q","w"],[0,2,4,"R","w"],[1,3,4,"R","w"],[2,4,1,"B","w"],[4,3,0,"N","w"],[0,3,2,"P","b"],[1,3,1,"B","b"]],[[0,4,4,"K","b"],[3,3,3,"K","w"],[3,3,0,"Q","w"],[2,0,2,"R","w"],[3,3,1,"R","w"]],[[4,1,4,"K","b"],[1,3,4,"K","w"],[3,0,0,"Q","w"],[2,3,3,"R","w"],[2,0,1,"B","w"],[4,0,2,"U","w"]],[[4,0,0,"K","b"],[4,4,2,"K","w"],[3,2,0,"Q","w"],[3,0,2,"R","w"],[2,0,3,"R","w"],[3,0,0,"N","w"],[2,3,0,"U","w"],[3,1,1,"P","b"],[3,0,1,"R","b"]],[[4,4,3,"K","b"],[0,4,0,"K","w"],[2,3,3,"Q","w"],[3,2,1,"R","w"],[3,0,4,"B","w"]],[[4,1,3,"K","b"],[4,4,1,"K","w"],[1,4,1,"Q","w"],[3,1,4,"R","w"],[1,2,4,"N","w"]],[[0,4,3,"K","b"],[3,3,0,"K","w"],[4,2,1,"Q","w"],[1,3,2,"R","w"],[3,1,4,"R","w"]],[[1,4,4,"K","b"],[0,1,4,"K","w"],[2,4,1,"Q","w"],[4,4,3,"R","w"],[1,3,1,"R","w"],[4,2,3,"B","w"],[1,2,1,"U","w"],[1,3,3,"P","b"],[2,3,3,"P","b"]],[[4,3,0,"K","b"],[3,2,4,"K","w"],[4,4,3,"Q","w"],[4,4,4,"R","w"],[4,2,3,"R","w"],[4,3,1,"B","w"],[4,3,2,"N","w"],[0,0,1,"U","w"]],[[4,0,3,"K","b"],[3,4,2,"K","w"],[2,3,2,"Q","w"],[0,0,1,"R","w"],[4,2,2,"R","w"],[2,0,4,"B","w"],[2,0,1,"U","w"],[3,0,3,"B","b"]],[[0,1,1,"K","b"],[3,4,1,"K","w"],[1,0,4,"Q","w"],[1,1,0,"R","w"],[0,1,2,"B","w"],[4,4,4,"N","w"]],[[3,0,4,"K","b"],[4,0,1,"K","w"],[2,1,0,"Q","w"],[1,2,0,"R","w"],[4,1,3,"R","w"],[0,2,3,"B","w"],[0,0,0,"U","w"]],[[4,4,2,"K","b"],[1,3,3,"K","w"],[2,3,1,"Q","w"],[4,3,0,"R","w"],[2,0,0,"B","w"],[3,4,1,"R","b"],[3,3,2,"R","b"]],[[0,4,1,"K","b"],[4,3,2,"K","w"],[2,4,2,"Q","w"],[2,2,0,"R","w"],[0,3,4,"R","w"]],[[0,4,4,"K","b"],[3,1,0,"K","w"],[2,4,3,"Q","w"],[1,0,3,"R","w"],[2,1,3,"R","w"],[1,3,3,"P","b"],[0,3,3,"R","b"]],[[0,4,2,"K","b"],[1,0,1,"K","w"],[4,2,0,"Q","w"],[4,1,1,"R","w"],[1,3,3,"R","w"],[1,4,1,"N","b"],[0,3,1,"N","b"]],[[2,1,0,"K","b"],[1,1,3,"K","w"],[2,2,3,"Q","w"],[4,1,3,"R","w"],[4,2,1,"N","w"],[2,0,2,"U","w"],[1,1,1,"P","b"]],[[0,1,0,"K","b"],[4,1,0,"K","w"],[2,2,3,"Q","w"],[4,0,0,"R","w"],[1,0,0,"R","w"],[0,4,4,"N","w"],[4,0,4,"U","w"],[0,1,1,"P","b"]],[[0,2,4,"K","b"],[1,0,0,"K","w"],[2,2,1,"Q","w"],[2,3,3,"R","w"],[0,1,0,"R","w"],[3,2,2,"N","w"],[0,4,1,"U","w"],[0,3,3,"N","b"],[1,2,3,"P","b"],[0,1,4,"B","b"]],[[4,0,2,"K","b"],[1,1,3,"K","w"],[4,2,0,"Q","w"],[4,1,4,"R","w"],[0,4,2,"R","w"],[2,0,3,"U","w"],[4,1,1,"P","b"]],[[1,1,0,"K","b"],[4,1,3,"K","w"],[0,4,0,"Q","w"],[0,4,1,"R","w"],[2,1,2,"R","w"],[1,0,2,"B","w"],[4,4,4,"N","w"]]];
+const TIER=[{n:'FACILE',c:'t0'},{n:'MOYEN',c:'t1'},{n:'DIFFICILE',c:'t2'}];
+let _pools=null;
+function puzPools(){if(_pools)return _pools;
+  const sc=PUZZLES.map((q,i)=>[q.length*10+legalAll(puzStateOf(q),'w').length,i]).sort((a,b)=>a[0]-b[0]);
+  return _pools={easy:sc.slice(0,14).map(x=>x[1]),med:sc.slice(14).map(x=>x[1])}}
+const wday=d=>(((d+3)%7)+7)%7; // 0 = lundi (le 1er janvier 2026 était un jeudi)
+function puzPick(d){const wd=wday(d),wk=Math.floor((d+3)/7),P=puzPools();
+  if(wd<=1||!PUZ2.length&&wd>=5){const e=P.easy;return {n:1,tier:wd<=1?0:1,i:wd<=1?e[(wk*2+wd+e.length*100)%e.length]:P.med[(wk*2+wd+P.med.length*100)%P.med.length]}}
+  if(wd<=4){const m=P.med;return {n:1,tier:1,i:m[(wk*3+wd-2+m.length*100)%m.length]}}
+  return {n:2,tier:2,i:(wk*2+wd-5+PUZ2.length*100)%PUZ2.length}}
+function puzStateOf(pcs){const m=new Map();for(const [x,y,z,t,sd] of pcs)m.set(key(x,y,z),{t,s:sd});return {m,bd:newState().bd}}
+function puzState(def){return puzStateOf(def.n==2?PUZ2[def.i]:PUZZLES[def.i])}
+const dayLabel=d=>new Date(Date.UTC(2026,0,1)+d*864e5).toLocaleDateString('fr-FR',{day:'numeric',month:'long',timeZone:'UTC'});
+const puzIntro=()=>'Puzzle du jour : les Blancs font mat en '+(puzDef&&puzDef.n==2?'deux coups.':'un coup.');
 const pzs=()=>store.get('c3d-puz',{date:'',solved:false,first:false,streak:0,record:0,last:''});
 const DEFMSG='Clique une pièce blanche, puis la case où elle va.';
-function puzIdx(){return ((dayIdx()%PUZZLES.length)+PUZZLES.length)%PUZZLES.length}
 function openBigPuzzle(){if(!puzHome)loadHomePuzzle();puzBig=true;document.body.classList.add('pzbig');setView('play');sel=null;legal=[];paint();
-  ui(over?'Puzzle résolu !':'Puzzle du jour : les Blancs font mat en un coup.');$('turn').textContent='Puzzle du jour'}
+  ui(over?'Puzzle résolu !':puzIntro());$('turn').textContent='Puzzle du jour'}
 function quitBigPuzzle(){puzBig=false;puzzleMode=false;document.body.classList.remove('pzbig');if(saved){const c=saved;saved=null;restore(c)}else init()}
-function loadHomePuzzle(){puzHome=true;puzzleMode=true;puzErr=0;puzMsg='';clearTimeout(botT);thinking=false;
-  ST=puzState(puzIdx());turn='w';sel=null;legal=[];selB=null;slots=[];over=false;hist=[];eloDone=true;deltas={w:null,b:null};
+function loadHomePuzzle(day){puzHome=true;puzzleMode=true;puzErr=0;puzMsg='';puzStage=1;puzBusy=false;puzDay=day===undefined?dayIdx():day;puzDef=puzPick(puzDay);clearTimeout(botT);thinking=false;
+  ST=puzState(puzDef);turn='w';sel=null;legal=[];selB=null;slots=[];over=false;hist=[];eloDone=true;deltas={w:null,b:null};
   sync();renderHist();ui();paint()}
 function buildHome(){
-  const n=dayIdx()+1,z=pzs();
-  const solvedToday=z.date==dayStr()&&z.solved;
-  const note=solvedToday?(z.first?'Bravo, trouvé du premier coup !':'Trouvé, mais pas du premier coup : la série repart demain.'):'Les Blancs jouent et font mat en un coup. Quel est le coup ?';
-  $('c-puz').innerHTML='<div class="hd"><h3>Puzzle du jour</h3><span class="pill">N° '+n+'</span></div><p class="tx">'+note+'</p><div id="pz-board"></div><p class="pzm" id="pz-msg">'+esc(puzMsg||DEFMSG)+'</p><button class="wbtn full pri" id="pz-big">⛶ Voir en grand</button><button class="wbtn full" id="pz-go" style="margin-top:8px">Recommencer le puzzle</button>'+
-   '<div class="cfoot"><span><b>'+(z.streak?z.streak+' jour(s) de série':'Pas de série')+'</b> <small>· record '+z.record+'</small></span><button class="wbtn" id="pz-share">Partager</button></div>';
+  const z=pzs(),hs=z.hist||{},td=dayIdx();
+  const st=d=>hs[d]||(d==td&&z.date==dayStr()&&z.solved?(z.first?1:2):0);
+  const def=puzDef||puzPick(td),day=puzDef?puzDay:td,n=day+1,isToday=day==td,v=st(day),solvedToday=!!v;
+  const note=v?(v==1?'Bravo, trouvé du premier coup !':'Trouvé, mais pas du premier coup'+(isToday?' : la série repart demain.':'.')):'Les Blancs jouent et font mat en '+(def.n==2?'deux coups':'un coup')+'. Quel est le coup ?';
+  const strip='<div class="pzh" role="group" aria-label="Les 7 derniers jours">'+[0,1,2,3,4,5,6].map(k=>{const d=td-6+k,x=st(d);return '<button class="pzd'+(d==day?' sel':'')+(x==1?' g1':x?' g2':'')+(d==td?' now':'')+'" data-d="'+d+'" aria-label="Puzzle du '+dayLabel(d)+(x?' résolu':'')+'"><span>'+'LMMJVSD'[wday(d)]+'</span><i>'+(x?'✓':'')+'</i></button>'}).join('')+'</div>';
+  const total=Object.keys(hs).length||(z.solved?1:0);
+  $('c-puz').innerHTML='<div class="hd"><h3>'+(isToday?'Puzzle du jour':'Puzzle du '+dayLabel(day))+'</h3><span class="pills"><span class="pill tier '+TIER[def.tier].c+'">'+TIER[def.tier].n+'</span><span class="pill">N° '+n+'</span></span></div>'+(isToday?'':'<button class="plink" id="pz-today">← Revenir au puzzle d’aujourd’hui</button>')+'<p class="tx">'+note+'</p><div id="pz-board"></div><p class="pzm" id="pz-msg">'+esc(puzMsg||DEFMSG)+'</p>'+strip+'<button class="wbtn full pri" id="pz-big">⛶ Voir en grand</button><button class="wbtn full" id="pz-go" style="margin-top:8px">Recommencer le puzzle</button>'+
+   '<div class="cfoot"><span><b>'+(z.streak?z.streak+' jour(s) de série':'Pas de série')+'</b> <small>· record '+z.record+' · '+total+' résolu'+(total>1?'s':'')+'</small></span><button class="wbtn" id="pz-share">Partager</button></div>';
+  $('c-puz').querySelectorAll('.pzd').forEach(b=>b.onclick=()=>{loadHomePuzzle(+b.dataset.d);buildHome()});
+  if($('pz-today'))$('pz-today').onclick=()=>{loadHomePuzzle();buildHome()};
   if(document.body.dataset.view=='home'){$('pz-board').appendChild(ren.domElement);fit()}
-  $('pz-go').onclick=()=>{loadHomePuzzle();buildHome()};
+  $('pz-go').onclick=()=>{loadHomePuzzle(puzDay);buildHome()};
   $('pz-big').onclick=openBigPuzzle;
-  $('pz-share').onclick=async e=>{const t='Échecs à trois dimensions · Puzzle n°'+n+(solvedToday?(z.first?' ✓ du premier coup':' ✓'):' : mat en un coup')+' '+location.origin+location.pathname;
+  $('pz-share').onclick=async e=>{const t='Échecs à trois dimensions · Puzzle n°'+n+(solvedToday?(v==1?' ✓ du premier coup':' ✓'):' : mat en '+(def.n==2?'deux coups':'un coup'))+' '+location.origin+location.pathname;
     try{await navigator.clipboard.writeText(t);e.target.textContent='Copié'}catch(err){e.target.textContent='Copie impossible'}setTimeout(()=>e.target.textContent='Partager',1600)};
   renderRankCard();refreshWorld();tutoBtn();
   {const gl=store.get('c3d-gl',[]).slice(0,5);let old=gl.length?[]:store.get('c3d-games',[]).slice(0,5);
@@ -1336,17 +1363,31 @@ function puzFx(ok){sfx(ok?'ok':'bad');buzz(ok?[20,60,20,60,40]:[70]);const h=(pu
   d.innerHTML='<div class="ring">'+(ok?'✓':'✗')+'</div><div class="lbl">'+(ok?'Réussi !':'Raté, réessaie')+'</div>'+(ok?Array.from({length:40},(_,i)=>{const a=Math.random()*6.283,r=80+Math.random()*130;return '<i class="cf" style="--dx:'+(Math.cos(a)*r).toFixed(0)+'px;--dy:'+(Math.sin(a)*r-30).toFixed(0)+'px;--r:'+(Math.random()*720|0)+'deg;background:'+C[i%5]+';animation-delay:'+(Math.random()*.2).toFixed(2)+'s"></i>'}).join(''):'');
   h.appendChild(d);setTimeout(()=>d.remove(),ok?2900:1300);
   const m=$('pz-msg');if(m){m.classList.remove('ok','ko');m.classList.add(ok?'ok':'ko');if(!ok)setTimeout(()=>m.classList.remove('ko'),1600)}}
+const mates1=S=>{const r=[];for(const mv of legalAll(S,'w')){const n=applyMove(S,mv),k=findK(n,'b');if(k&&attacked(n,k,'w')&&legalAll(n,'b').length==0)r.push(mv)}return r};
 function puzzleMove(m){
+  const capOf=()=>pieceObjs.find(p=>{const c=p.userData.cell;return c.x==m.t[0]&&c.y==m.t[1]&&c.z==m.t[2]});
   const n2=applyMove(ST,m),k=findK(n2,'b');
-  const mate=!!k&&attacked(n2,k,'w')&&legalAll(n2,'b').length==0;
   sel=null;legal=[];selB=null;slots=[];
+  if(puzDef.n==2&&puzStage==1){
+    const reps=legalAll(n2,'b'),good=reps.length&&reps.every(r=>mates1(applyMove(n2,r)).length>0);
+    if(!good){puzErr++;ui('Ce coup ne force pas le mat en deux coups. Réessaie.');paint();puzFx(false);return}
+    const co=capOf();ST=n2;sync();animMove(m,co);puzStage=2;puzBusy=true;turn='b';paint();ui('Bien joué ! Les Noirs répondent…');sfx('move');
+    // les Noirs choisissent la défense la plus tenace
+    const best=reps.map(r=>({r,c:mates1(applyMove(n2,r)).length})).sort((a,b)=>a.c-b.c)[0].r;
+    setTimeout(()=>{if(!puzBusy||(!puzHome&&!puzBig)){puzBusy=false;return}const co2=pieceObjs.find(p=>{const c=p.userData.cell;return c.x==best.t[0]&&c.y==best.t[1]&&c.z==best.t[2]});
+      ST=applyMove(ST,best);turn='w';sync();animMove(best,co2);puzBusy=false;sfx(co2?'cap':'move');paint();ui('Les Noirs ont joué. À toi : fais mat !')},900);
+    return}
+  const mate=!!k&&attacked(n2,k,'w')&&legalAll(n2,'b').length==0;
   if(!mate){puzErr++;ui('Ce coup ne met pas mat. Réessaie.');paint();puzFx(false);return}
-  {const capObj=pieceObjs.find(p=>{const c=p.userData.cell;return c.x==m.t[0]&&c.y==m.t[1]&&c.z==m.t[2]});ST=n2;sync();animMove(m,capObj)}over=true;paint();
-  const z=pzs(),t=dayStr(),first=puzErr==0;
-  if(z.date!=t){const y=new Date(Date.now()-864e5).toISOString().slice(0,10);
+  {const co=capOf();ST=n2;sync();animMove(m,co)}over=true;paint();
+  const z=pzs(),t=dayStr(),first=puzErr==0,today=puzDay==dayIdx(),hs={...(z.hist||{})};
+  hs[puzDay]=Math.min(hs[puzDay]||9,first?1:2);
+  if(today&&z.date!=t){const y=new Date(Date.now()-864e5).toISOString().slice(0,10);
     const streak=first?(z.last==y?z.streak+1:1):0;
-    store.set('c3d-puz',{date:t,solved:true,first,streak,record:Math.max(z.record,streak),last:first?t:z.last})}
-  ui(first?'Échec et mat ! Du premier coup.':'Échec et mat ! Trouvé après '+puzErr+' erreur(s).');renderHist();buildHome();puzFx(true)}
+    store.set('c3d-puz',{date:t,solved:true,first,streak,record:Math.max(z.record,streak),last:first?t:z.last,hist:hs})}
+  else store.set('c3d-puz',{...z,hist:hs});
+  ui(first?'Échec et mat ! Du premier coup.':'Échec et mat ! Trouvé après '+puzErr+' erreur(s).');renderHist();buildHome();puzFx(true);
+  if(typeof onPuzSolved==='function')onPuzSolved({first,n:puzDef.n,day:puzDay,today,streak:pzs().streak,total:Object.keys(hs).length})}
 function capture(){return {ST,turn,hist:hist.slice(),over,eloDone,deltas:{...deltas}}}
 function restore(c){ST=c.ST;turn=c.turn;hist=c.hist;over=c.over;eloDone=c.eloDone;deltas=c.deltas;sel=null;legal=[];selB=null;slots=[];puzzleMode=false;puzHome=false;sync();ui();renderHist();paint();botNext()}
 function setView(v,quiet){
