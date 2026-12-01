@@ -418,6 +418,19 @@ body.rp .acts #reset{grid-column:auto!important}
 .pzd span{font:700 11px ui-monospace,Menlo,monospace}.pzd i{font-style:normal;font-weight:800;font-size:14px;line-height:16px;height:16px;width:16px;border-radius:50%;display:grid;place-items:center}
 .pzd.g1 i{background:#22b36b;color:#fff}.pzd.g2 i{background:#9bd8b7;color:#0e5a33}
 .pzd.now span{color:var(--acc2)}.pzd.sel{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 20%,transparent);color:var(--ink)}
+#achT{position:fixed;left:50%;top:calc(64px + env(safe-area-inset-top));transform:translate(-50%,-16px);display:flex;gap:12px;align-items:center;background:linear-gradient(135deg,#2a2210,#4a3913);color:#fff;border:1px solid #c8962b;border-radius:16px;padding:10px 18px 10px 12px;box-shadow:0 14px 40px #0006;z-index:45;opacity:0;pointer-events:none;transition:.35s cubic-bezier(.2,.9,.3,1);min-width:240px;max-width:calc(100vw - 24px)}
+#achT.on{opacity:1;transform:translate(-50%,0)}
+#achT .ai{font-size:30px;line-height:1}#achT small{display:block;font:700 10.5px Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#e8c36a}#achT b{font:800 16px Inter,system-ui,sans-serif}
+.achh{border:1px solid var(--line);background:var(--card);border-radius:18px;padding:14px 16px;margin-bottom:6px}
+.achh b{font:800 26px ui-monospace,Menlo,monospace}.achh span{color:var(--mut);margin-left:8px;font-size:14px}
+.achb{height:8px;border-radius:9px;background:var(--bg);overflow:hidden;margin-top:10px}.achb i{display:block;height:100%;background:linear-gradient(90deg,#1f7a8c,#c8962b);border-radius:9px}
+.achg{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin:22px 0 10px}
+.achgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ach{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:12px 14px;opacity:.6;filter:grayscale(.7)}
+.ach.ok{opacity:1;filter:none;border-color:color-mix(in srgb,#c8962b 55%,var(--line));background:linear-gradient(135deg,color-mix(in srgb,#c8962b 9%,var(--card)),var(--card))}
+.ach .ai{font-size:28px;line-height:1.1;flex:none;width:34px;text-align:center}.ach .at{min-width:0}.ach b{display:block;font-size:14.5px}.ach span{display:block;color:var(--mut);font-size:12.5px;line-height:1.4;margin-top:2px}.ach small{display:block;color:#9a6a0b;font-size:11.5px;font-weight:700;margin-top:4px}
+:root[data-theme=dark] .ach small{color:#e8c36a}
+@media(max-width:640px){.achgrid{grid-template-columns:1fr}}
 </style></head><body>
 <header id="nav">
   <a class="logo2" href="#/"><i><img src="favicon.svg" alt=""></i><span>Échecs 3D</span></a>
@@ -457,7 +470,7 @@ body.rp .acts #reset{grid-column:auto!important}
   </div>
 </div></section>
 <section id="rules-view" class="view"><div class="rk wide"><h2>Règles</h2><p>Tout pour bien jouer aux échecs en trois dimensions : le plateau, chaque pièce en détail, et le déroulement d’une partie.</p><div id="rules-page"></div></div></section>
-<section id="rank-view" class="view"><div class="rk"><h2>Classement</h2><p id="rank-sub">Ton ELO face aux bots, et face aux autres joueurs.</p><div class="rseg" id="rseg"><button data-t="world">🌍 Mondial</button><button data-t="local">📱 Sur cet appareil</button></div><div id="rank-me"></div><div id="rank-list"></div></div></section>
+<section id="rank-view" class="view"><div class="rk"><h2>Classement</h2><p id="rank-sub">Ton ELO face aux bots, et face aux autres joueurs.</p><div class="rseg" id="rseg"><button data-t="world">🌍 Mondial</button><button data-t="local">📱 Local</button><button data-t="ach">🏆 Succès</button></div><div id="rank-me"></div><div id="rank-list"></div></div></section>
 <div id="play-view" class="view">
 <main id="stage">
   <div class="pbar top" id="pc-b"><div class="av b">♚</div><div class="pinfo"><input class="pname" id="nm-b" maxlength="16" aria-label="Nom des Noirs"><div class="psub"><span class="cap" id="cap-b"></span><span class="delta" id="dl-b"></span></div></div><div class="elo"><b id="el-b">1200</b><span>ELO</span></div></div>
@@ -902,7 +915,7 @@ function renderBoardsList(){const o=$('bdlist');if(!o||!ST||!ST.bd||puzzleMode)r
     return '<div class="bdi '+b.own+(selB==b.id?' on':'')+'"><div class="sw"><i></i><i></i><i></i><i></i></div><div class="t">'+b.id+' · '+BDN[b.id]+'<small>Cases '+FILES[b.x0]+FILES[b.x0+1]+' '+b.y0+'–'+(b.y0+1)+', niveau '+b.z+' · '+(c?'contrôlé par les '+(c=='w'?'Blancs':'Noirs'):'disputé')+'</small></div>'+(can?'<button class="btn sm" data-b="'+b.id+'">'+(selB==b.id?'Annuler':'Déplacer')+'</button>':'')+'</div>'}).join('');
   o.querySelectorAll('[data-b]').forEach(x=>x.onclick=()=>{if(selB==x.dataset.b){selB=null;slots=[];ui();paint()}else selBoard(x.dataset.b)})}
 $('lvls').innerHTML=[['E','Noirs','tours, cavaliers, roi'],['D','Noirs','fous, licornes, dame'],['C','Neutre','vide au départ'],['B','Blancs','fous, licornes, dame'],['A','Blancs','tours, cavaliers, roi']].map(([n,w,t])=>'<div class="lvr mn"><b>'+n+'</b>'+w+'<span>'+t+'</span></div>').join('');
-function showEnd(res,how){const bot=botOn();let t,ic;saveGame();archiveGame(res);
+function showEnd(res,how){const bot=botOn();let t,ic;saveGame();archiveGame(res);achEnd(res);
   {const me=net?net.me:'w';sfx(res=='d'?'draw':(bot||net)?(res==me?'win':'lose'):'win')}
   if(res=='d'){t='Partie nulle';ic='½'}else if(bot||net){t=res==(net?net.me:'w')?'Victoire !':'Défaite';ic=res=='w'?'♔':'♚'}else{t=pname(res)+' gagne';ic=res=='w'?'♔':'♚'}
   $('end-ic').textContent=ic;$('end-t').textContent=t;$('end-s').textContent=how+' · '+hist.length+' coups';
@@ -1018,7 +1031,7 @@ function commit(m,remote){buzz(cap0(m)?[14,40,14]:12);
   if(m.k=='p'&&mover.t=='P'&&ST.m.get(key(...m.t)).t=='Q')hist[hist.length-1].txt+='=D';
   sel=null;legal=[];selB=null;slots=[];turn=turn=='w'?'b':'w';sync();animMove(m,capObj);
   const k=findK(ST,turn),chk=attacked(ST,k,turn=='w'?'b':'w'),has=legalAll(ST,turn).length>0;
-  if(has)sfx(chk?'check':cap?'cap':'move');
+  if(has)sfx(chk?'check':cap?'cap':'move');achMove({mover,cap,m,chk,has});
   if(!has){over=true;const res=chk?(turn=='w'?'b':'w'):'d';finish(res);ui(chk?'Échec et mat ! '+pname(res)+' gagne':'Pat : partie nulle');showEnd(res,chk?'Échec et mat':'Pat')}else ui(chk?'Échec !':'');
   if(chk)hist[hist.length-1].txt+=has?'+':'#';renderHist();paint();saveGame();botNext()}
 function play(x,y,z){if(tutoMode){tutoPlay(x,y,z);return}if(rpMode||puzBusy)return;const p=ST.m.get(key(x,y,z));if(!(hintMv&&sel&&x==hintMv.t[0]&&y==hintMv.t[1]&&z==hintMv.t[2]))hintMv=null;
@@ -1066,7 +1079,7 @@ $('v-home').onclick=()=>{zoomed=false;const d=Math.max(25,17/Math.min(cam.aspect
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t==b));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==b.dataset.t))});
 document.getElementById('reset').onclick=()=>{if(rpMode){endReplay();setView('home');return}if(tutoMode){tutoNext();return}if(puzBig){quitBigPuzzle();return}newGame()};
 window.__eng={newState,legalAll,applyMove,findK,attacked,cellsOf,key};
-window.__dbg={pick:d=>puzPick(d),loadPuz:def=>{loadHomePuzzle();puzDef=def;puzDay=dayIdx();ST=puzState(def);puzStage=1;puzErr=0;over=false;sync();paint()},puzSolved:()=>over&&puzzleMode,puzErr:()=>puzErr,puzStage:()=>puzStage,rp:{get mode(){return rpMode},get i(){return rpI},get n(){return rpHist.length},set:i=>rpSet(i),code:()=>rpG&&rpCode(rpG),start:g=>startReplay(g),from:c=>rpFromCode(c)},tuto:{start:i=>startTuto(i),get i(){return tutoI},get done(){return tutoDone},get n(){return LESSONS.length},get lessons(){return LESSONS},load:i=>tutoLoad(i)},get anims(){return anims.length},botPick,setLvl:v=>{botLvl=v},get ST(){return ST},set ST(v){ST=v},play,get sel(){return sel},get legal(){return legal},get marks(){return ghostGroup.children.length},get hist(){return hist.length}};
+window.__dbg={setST:m=>{ST={m:new Map(m),bd:[]}},setTurn:t=>{turn=t},ach:{unlock:id=>achUnlock(id),has:id=>achHas(id),count:()=>achCount(),get total(){return ACH.length},move:o=>achMove(o),end:r=>achEnd(r),list:()=>Object.keys(achStore())},pick:d=>puzPick(d),loadPuz:def=>{loadHomePuzzle();puzDef=def;puzDay=dayIdx();ST=puzState(def);puzStage=1;puzErr=0;over=false;sync();paint()},puzSolved:()=>over&&puzzleMode,puzErr:()=>puzErr,puzStage:()=>puzStage,rp:{get mode(){return rpMode},get i(){return rpI},get n(){return rpHist.length},set:i=>rpSet(i),code:()=>rpG&&rpCode(rpG),start:g=>startReplay(g),from:c=>rpFromCode(c)},tuto:{start:i=>startTuto(i),get i(){return tutoI},get done(){return tutoDone},get n(){return LESSONS.length},get lessons(){return LESSONS},load:i=>tutoLoad(i)},get anims(){return anims.length},botPick,setLvl:v=>{botLvl=v},get ST(){return ST},set ST(v){ST=v},play,get sel(){return sel},get legal(){return legal},get marks(){return ghostGroup.children.length},get hist(){return hist.length}};
 window.game={moves:()=>legal.map(t=>t.slice()),slots:()=>slots.slice(),legalAll:s=>legalAll(ST,s).length,count:()=>ST.m.size,play:(x,y,z)=>play(x,y,z),selBoard:id=>selBoard(id),pickSlot:i=>commit({k:'b',id:selB,x0:slots[i].x0,y0:slots[i].y0,z:slots[i].z}),cam:()=>({az,el,dist}),all:()=>legalAll(ST,turn).length,doMove:i=>commit(legalAll(ST,turn)[i]),turn:()=>turn,az:v=>{az=v;updCam()},el:v=>{el=v;updCam()},dist:v=>{dist=v;updCam()},tx:v=>{target.x=v;updCam()}};
 function buildHero(){const g=boardGroup.clone(true);g.traverse(o=>{if(o.material&&o.material.isMeshStandardMaterial)o.material=o.material.clone()});scene2.add(g);
   for(const [k,p] of newState().m){const [x,y,z]=kx(k);const o=makePiece(p.t,p.s);o.position.copy(wp(x,y,z));o.position.y+=.03;if(p.s=='b')o.rotation.y=Math.PI;scene2.add(o)}}
@@ -1178,7 +1191,7 @@ function startReplay(g){if(net){toast('Termine d’abord ta partie en ligne.');r
   if(tutoMode)endTuto();
   if(!rpMode&&document.body.dataset.view=='play'&&!puzHome&&!puzBig)saved=capture();
   rpMode=true;puzzleMode=true;puzHome=false;puzBig=false;document.body.classList.remove('pzbig');document.body.classList.add('rp');
-  clearInterval(rpTimer);rpTimer=0;rpG=g;rpStates=b.states;rpHist=b.hist;rpI=-1;
+  clearInterval(rpTimer);rpTimer=0;rpG=g;rpStates=b.states;rpHist=b.hist;rpI=-1;achUnlock('replay');
   const s=document.querySelector('#status small');if(s)s.textContent='Relecture';
   const t=document.querySelector('.tab[data-t=histp]');if(t)t.click();
   setView('play',true);history.replaceState(null,'','#/revoir/'+rpCode(g));
@@ -1209,11 +1222,80 @@ function rpToggle(){if(rpTimer){rpStop();return}
   if(rpI>=rpHist.length)rpSet(0);
   rpTimer=setInterval(()=>{if(rpI>=rpHist.length){rpStop();return}rpSet(rpI+1,true);if(rpI>=rpHist.length)rpStop()},1100);$('rp-play').classList.add('on');if(rpI<rpHist.length){rpSet(rpI+1,true)}}
 async function rpShare(){const url=location.origin+location.pathname+'#/revoir/'+rpCode(rpG);
-  try{if(navigator.share&&matchMedia('(pointer:coarse)').matches){await navigator.share({title:'Échecs à trois dimensions',text:'Regarde cette partie',url});return}}catch(e){if(e&&e.name=='AbortError')return}
-  try{await navigator.clipboard.writeText(url);toast('Lien de la partie copié !')}catch(e){prompt('Copie ce lien :',url)}}
+  try{if(navigator.share&&matchMedia('(pointer:coarse)').matches){await navigator.share({title:'Échecs à trois dimensions',text:'Regarde cette partie',url});achUnlock('share');return}}catch(e){if(e&&e.name=='AbortError')return}
+  try{await navigator.clipboard.writeText(url);toast('Lien de la partie copié !');achUnlock('share')}catch(e){prompt('Copie ce lien :',url)}}
 document.addEventListener('keydown',e=>{if(!rpMode||e.target.tagName=='INPUT'&&e.target.type!='range')return;
   if(e.key=='ArrowRight'){rpStop();rpSet(rpI+1,true)}else if(e.key=='ArrowLeft'){rpStop();rpSet(rpI-1)}else if(e.key==' '){e.preventDefault();rpToggle()}});
-applyMode();buildRules();init();booted=true;loadGame();setTimeout(sbFlush,1500);buildHero();if(location.search.includes('galerie'))pieceObjs.forEach(o=>o.visible=false);paint();
+// ---------- succès ----------
+const ACH=[
+ {g:'Parties',id:'first_game',i:'🎮',t:'Premier pas',d:'Terminer ta première partie.'},
+ {g:'Parties',id:'first_win',i:'🏆',t:'Première victoire',d:'Gagner une partie contre le bot.'},
+ {g:'Parties',id:'win_easy',i:'🥉',t:'Apprenti',d:'Battre le bot Facile.'},
+ {g:'Parties',id:'win_mid',i:'🥈',t:'Joueur confirmé',d:'Battre le bot Moyen.'},
+ {g:'Parties',id:'win_hard',i:'🥇',t:'Maître du cube',d:'Battre le bot Fort.'},
+ {g:'Parties',id:'quick_win',i:'⚡',t:'Éclair',d:'Gagner en 15 coups ou moins.'},
+ {g:'Parties',id:'draw',i:'🤝',t:'Équilibre parfait',d:'Terminer une partie par un match nul.'},
+ {g:'Parties',id:'games10',i:'🔟',t:'Habitué',d:'Terminer 10 parties.'},
+ {g:'Parties',id:'wins10',i:'🔥',t:'Sur une lancée',d:'Gagner 10 parties contre le bot.'},
+ {g:'Parties',id:'elo1400',i:'📈',t:'Montée en grade',d:'Atteindre 1400 d’ELO.'},
+ {g:'3D et pièces',id:'unicorn_mate',i:'🦄',t:'Coup de licorne',d:'Faire échec et mat avec une licorne.'},
+ {g:'3D et pièces',id:'knight_mate',i:'🐴',t:'Coup de cavalier',d:'Faire échec et mat avec un cavalier.'},
+ {g:'3D et pièces',id:'promo',i:'👑',t:'Couronnement',d:'Promouvoir un pion en dame.'},
+ {g:'3D et pièces',id:'capture_queen',i:'🎯',t:'Chasseur de dames',d:'Prendre la dame adverse.'},
+ {g:'3D et pièces',id:'big_jump',i:'🚀',t:'Grand écart',d:'Déplacer une pièce du niveau A au niveau E (ou l’inverse) d’un seul coup.'},
+ {g:'Puzzles',id:'puz_first',i:'👁️',t:'Œil de lynx',d:'Résoudre un puzzle du premier coup.'},
+ {g:'Puzzles',id:'puz_mate2',i:'♟️',t:'Stratège',d:'Résoudre un mat en deux coups.'},
+ {g:'Puzzles',id:'puz_total10',i:'🧩',t:'Chasseur de puzzles',d:'Résoudre 10 puzzles.'},
+ {g:'Puzzles',id:'puz_streak7',i:'📅',t:'Une semaine d’affilée',d:'Atteindre 7 jours de série au puzzle du jour.'},
+ {g:'Apprendre et partager',id:'tuto',i:'🎓',t:'Élève studieux',d:'Terminer les 9 leçons du tutoriel.'},
+ {g:'Apprendre et partager',id:'replay',i:'🎞️',t:'Analyste',d:'Revoir une partie coup par coup.'},
+ {g:'Apprendre et partager',id:'share',i:'🔗',t:'Ambassadeur',d:'Partager le lien d’une partie.'},
+ {g:'Apprendre et partager',id:'online_game',i:'🌍',t:'Partie à distance',d:'Terminer une partie en ligne contre un ami.'},
+ {g:'Apprendre et partager',id:'online_win',i:'🤺',t:'Duel gagné',d:'Gagner une partie en ligne.'}];
+const achStore=()=>store.get('c3d-ach',{});
+const achHas=id=>!!achStore()[id];
+const achCount=()=>ACH.filter(a=>achHas(a.id)).length;
+let achQueue=[],achShowing=false;
+function achUnlock(id,silent){const a=ACH.find(x=>x.id==id);if(!a||achHas(id))return false;
+  const s=achStore();s[id]=Date.now();store.set('c3d-ach',s);
+  if(!silent){achQueue.push(a);achPump()}
+  if(typeof sbProgress==='function')sbProgress();
+  if(document.body.dataset.view=='rank'&&rankTab=='ach')buildRank();return true}
+function achPump(){if(achShowing||!achQueue.length)return;achShowing=true;const a=achQueue.shift();
+  let e=document.getElementById('achT');if(!e){e=document.createElement('div');e.id='achT';document.body.appendChild(e)}
+  e.innerHTML='<span class="ai">'+a.i+'</span><div><small>Succès débloqué · '+achCount()+'/'+ACH.length+'</small><b>'+esc(a.t)+'</b></div>';
+  e.classList.add('on');sfx('win');buzz([20,50,20]);
+  setTimeout(()=>{e.classList.remove('on');setTimeout(()=>{achShowing=false;achPump()},350)},2800)}
+function achMove(o){const ms=turn=='w'?'b':'w',mine=net?ms==net.me:(botOn()?ms=='w':true);if(!mine)return;
+  const {mover,cap,m,chk,has}=o;
+  if(mover.t=='P'&&ST.m.get(key(...m.t)).t=='Q')achUnlock('promo');
+  if(cap&&cap.t=='Q')achUnlock('capture_queen');
+  if(Math.abs(m.f[2]-m.t[2])>=4)achUnlock('big_jump');
+  if(chk&&!has){if(mover.t=='U')achUnlock('unicorn_mate');if(mover.t=='N')achUnlock('knight_mate')}}
+function achEnd(res){const bot=botOn(),me=net?net.me:'w',st=store.get('c3d-stats',{games:0,wins:0,last:0});
+  if(st.last!=gameStart){st.last=gameStart;st.games++;if(bot&&res=='w')st.wins++;store.set('c3d-stats',st)}
+  achUnlock('first_game');if(res=='d')achUnlock('draw');
+  if(bot&&res=='w'){achUnlock('first_win');achUnlock(botLvl==1?'win_easy':botLvl==2?'win_mid':'win_hard');if(hist.length<=30)achUnlock('quick_win')}
+  if(st.games>=10)achUnlock('games10');if(st.wins>=10)achUnlock('wins10');
+  if(players.w.elo>=1400)achUnlock('elo1400');
+  if(net){achUnlock('online_game');if(res==me)achUnlock('online_win')}}
+function onTutoDone(id,count){if(count>=LESSONS.length)achUnlock('tuto')}
+function onPuzSolved(o){if(o.first)achUnlock('puz_first');if(o.n==2)achUnlock('puz_mate2');if(o.streak>=7)achUnlock('puz_streak7');if(o.total>=10)achUnlock('puz_total10')}
+// succès déjà mérités avant l'arrivée de cette fonction : débloqués en silence
+function achBackfill(){try{const gl=store.get('c3d-gl',[]),old=store.get('c3d-games',[]),all=[...gl,...old];
+  if(all.length)achUnlock('first_game',true);
+  for(const g of all){if(g.txt=='Nulle')achUnlock('draw',true);
+    if(g.txt=='Victoire'&&/Facile|Moyen|Fort/.test(g.opp||'')){achUnlock('first_win',true);achUnlock(/Facile/.test(g.opp)?'win_easy':/Moyen/.test(g.opp)?'win_mid':'win_hard',true)}}
+  if(all.length>=10)achUnlock('games10',true);if(players.w.elo>=1400)achUnlock('elo1400',true);
+  if(tutoCount()>=LESSONS.length)achUnlock('tuto',true);
+  const z=pzs(),hs=z.hist||{},v=Object.values(hs);
+  if(v.includes(1)||(z.solved&&z.first))achUnlock('puz_first',true);if((z.record||0)>=7)achUnlock('puz_streak7',true);if(v.length>=10)achUnlock('puz_total10',true)}catch(e){}}
+function buildAch(){const s=achStore(),n=achCount(),pc=Math.round(n/ACH.length*100);
+  $('rank-me').innerHTML='<div class="achh"><div><b>'+n+' / '+ACH.length+'</b><span>succès débloqués</span></div><div class="achb"><i style="width:'+pc+'%"></i></div></div>';
+  const groups=[...new Set(ACH.map(a=>a.g))];
+  $('rank-list').innerHTML=groups.map(g=>'<h4 class="achg">'+g+'</h4><div class="achgrid">'+ACH.filter(a=>a.g==g).map(a=>{const t=s[a.id],d=t?new Date(t):null;
+    return '<div class="ach'+(t?' ok':'')+'"><div class="ai">'+(t?a.i:'🔒')+'</div><div class="at"><b>'+esc(a.t)+'</b><span>'+esc(a.d)+'</span>'+(t?'<small>Débloqué le '+String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear()+'</small>':'')+'</div></div>'}).join('')+'</div>').join('')}
+applyMode();buildRules();init();booted=true;loadGame();achBackfill();setTimeout(sbFlush,1500);buildHero();if(location.search.includes('galerie'))pieceObjs.forEach(o=>o.visible=false);paint();
 
 // ---------- navigation, thème, accueil, classement ----------
 function setTheme(t){document.documentElement.dataset.theme=t;store.set('c3d-theme',t);if(typeof ST!=='undefined'&&ST){buildBoards();paint()}}
@@ -1298,9 +1380,10 @@ async function refreshWorld(force){if(!sbOn()||!navigator.onLine)return;if(!forc
 addEventListener('online',()=>refreshWorld(true));
 function rankRows(){const me=players.w,rows=[{n:me.name,e:me.elo,sub:me.g+' partie(s) jouée(s)',me:true},{n:'Bot · Fort',e:BOT[3].e,sub:'Niveau fixe'},{n:'Bot · Moyen',e:BOT[2].e,sub:'Niveau fixe'},{n:'Bot · Facile',e:BOT[1].e,sub:'Niveau fixe'}];rows.sort((a,b)=>b.e-a.e);return rows}
 function buildRank(){
-  const sg=$('rseg');sg.style.display=sbOn()?'':'none';const tab=sbOn()?rankTab:'local';
+  const sg=$('rseg');sg.querySelector('[data-t=world]').style.display=sbOn()?'':'none';const tab=rankTab=='world'&&!sbOn()?'local':rankTab;
   sg.querySelectorAll('button').forEach(b=>{b.classList.toggle('on',b.dataset.t==tab);b.onclick=()=>{rankTab=b.dataset.t;store.set('c3d-rtab',rankTab);buildRank()}});
   if(tab=='world'){buildWorld();return}
+  if(tab=='ach'){buildAch();return}
   $('rank-me').innerHTML='';const rows=rankRows();
   $('rank-list').innerHTML=rows.map((r,i)=>'<div class="rrow'+(r.me?' me':'')+'"><span class="n">'+(i+1)+'</span><div class="nm">'+r.n.replace(/</g,'&lt;')+(r.me?' (toi)':'')+'<small>'+r.sub+'</small></div><span class="e">'+r.e+'</span></div>').join('')}
 
