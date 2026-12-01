@@ -448,6 +448,30 @@ body.rp .acts #reset{grid-column:auto!important}
 .pl div{flex:1;min-width:0}.pl b{display:block;font-size:13.5px}.pl small{color:var(--mut);font-size:12px}
 .rrow.pr,.mini.pr{cursor:pointer}.rrow.pr:hover{border-color:var(--acc)}.mini.pr:hover{background:var(--bg)}
 @media(max-width:640px){#profm{place-items:end stretch;padding:0}.pbox{width:100%;border-radius:26px 26px 0 0;padding:22px 16px calc(18px + env(safe-area-inset-bottom));animation:sheet .32s cubic-bezier(.2,.9,.3,1);max-height:90dvh}.pstats{grid-template-columns:repeat(4,1fr)}.pbad span{width:30px;height:30px;font-size:16px}}
+
+/* ---- clarté (UX) ---- */
+#vtools{padding:6px 5px}#vtools button{width:54px;height:46px;gap:1px;grid-auto-flow:row;align-content:center}
+#vtools button em{font-size:9.5px;font-weight:600;font-family:inherit;font-style:normal;color:var(--mut);letter-spacing:.01em;line-height:1}
+#vtools #v-in,#vtools #v-out{font-size:20px;line-height:1}#vtools #v-in em,#vtools #v-out em{font-size:9.5px}#vtools #v-in,#vtools #v-out{height:44px}
+#vhint{left:auto;right:16px;transform:none;bottom:16px;max-width:300px;white-space:normal;text-align:right;line-height:1.35}
+.mode{font-family:inherit;font-size:12px;font-weight:600;letter-spacing:0;color:var(--ink);background:var(--bg);padding:6px 12px}.mode:hover{border-color:var(--acc)}
+#msg.warn{background:#fdecea;color:#b3261e;border:1px solid #f3b8b3}
+:root[data-theme=dark] #msg.warn{background:#3a1d1b;color:#ffb4ab;border-color:#6b2c28}
+#status .dot{position:relative;display:grid;place-items:center;font-size:18px;line-height:1}#status .dot.w:after{content:"♔";color:#6b7684}#status .dot.b:after{content:"♚";color:#fff}
+#status small{font-size:11px}
+@media(max-width:640px){
+ #status small{display:block!important;font-size:10px;line-height:1.1}
+ #status .dot{width:34px!important;height:34px!important;font-size:20px}
+ #status b{font-size:18px!important}
+ #msg:empty{display:block!important}#msg:empty:before{content:"Touche une pièce, puis un point pour la jouer.";font-size:12.5px}
+ #vtools #v-l,#vtools #v-r,#vtools #v-top,#vtools #v-home{display:grid}
+ #vtools button{width:46px;height:40px}#vtools button em{font-size:9px}#vtools button svg{width:17px;height:17px}
+ .hbtn.pri{order:-2}.hbtn.tutob{order:-1}
+ .hero p{display:none}
+ .hero>#disc{width:min(176px,46vw)!important;margin:0 auto 2px}
+ .hero h1{font-size:clamp(26px,8vw,32px)!important;margin-bottom:6px}
+ .eyebrow{margin-bottom:4px}
+}
 </style></head><body>
 <header id="nav">
   <a class="logo2" href="#/"><i><img src="favicon.svg" alt=""></i><span>Échecs 3D</span></a>
@@ -493,17 +517,17 @@ body.rp .acts #reset{grid-column:auto!important}
   <div class="pbar top" id="pc-b"><div class="av b">♚</div><div class="pinfo"><input class="pname" id="nm-b" maxlength="16" aria-label="Nom des Noirs"><div class="psub"><span class="cap" id="cap-b"></span><span class="delta" id="dl-b"></span></div></div><div class="elo"><b id="el-b">1200</b><span>ELO</span></div></div>
   <div class="pbar bot" id="pc-w"><div class="av w">♔</div><div class="pinfo"><input class="pname" id="nm-w" maxlength="16" aria-label="Nom des Blancs"><div class="psub"><span class="cap" id="cap-w"></span><span class="delta" id="dl-w"></span></div></div><div class="elo"><b id="el-w">1200</b><span>ELO</span></div></div>
   <div id="vtools">
-    <button id="v-l" title="Tourner à gauche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
-    <button id="v-r" title="Tourner à droite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button>
+    <button id="v-l" title="Tourner à gauche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><em>Gauche</em></button>
+    <button id="v-r" title="Tourner à droite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg><em>Droite</em></button>
     <hr>
-    <button id="v-top" title="Vue de dessus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 4v16M4 12h16"/></svg></button>
-    <button id="v-side" title="Vue de côté"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 18h7M8 12h8M14 6h7"/></svg></button>
-    <button id="v-home" title="Recentrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
+    <button id="v-top" title="Vue de dessus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 4v16M4 12h16"/></svg><em>Dessus</em></button>
+    <button id="v-side" title="Vue de côté"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 18h7M8 12h8M14 6h7"/></svg><em>Côté</em></button>
+    <button id="v-home" title="Recentrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg><em>Centrer</em></button>
     <hr>
-    <button id="v-in" title="Zoomer">+</button><button id="v-out" title="Dézoomer">−</button>
+    <button id="v-in" title="Zoomer">+<em>Zoom</em></button><button id="v-out" title="Dézoomer">−<em>Zoom</em></button>
   </div>
   <div id="rpbar"><button id="rp-start" aria-label="Début"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button><button id="rp-prev" aria-label="Coup précédent"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17 5v14L6 12z"/></svg></button><button id="rp-play" aria-label="Lecture"><svg class="pl" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg><svg class="pa" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button><button id="rp-next" aria-label="Coup suivant"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l11-7z"/></svg></button><button id="rp-end" aria-label="Fin"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button><input id="rp-range" type="range" min="0" max="0" value="0" aria-label="Position dans la partie"><span id="rp-lbl"></span></div>
-  <div id="vhint">Glisser : tourner · Molette : zoom</div>
+  <div id="vhint">Glisse pour tourner · Molette pour zoomer · Niveaux : A en bas → E en haut</div>
   <div id="endc"><div class="endbox"><div class="big" id="end-ic">♔</div><h2 id="end-t"></h2><p id="end-s"></p><div class="ed" id="end-d"></div><button class="btn rvw" id="end-r">▶ Revoir la partie</button><div class="row"><button class="btn" id="end-x">Voir le plateau</button><button class="btn pri" id="end-n">Rejouer</button></div></div></div>
 </main>
 <aside id="side">
@@ -589,6 +613,11 @@ const chrome=(c,sh=120)=>new THREE.MeshPhongMaterial({color:c,specular:0xffffff,
 function rrShape(w,h,r){const s=new THREE.Shape(),x=-w/2,y=-h/2;s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.quadraticCurveTo(x+w,y,x+w,y+r);s.lineTo(x+w,y+h-r);s.quadraticCurveTo(x+w,y+h,x+w-r,y+h);s.lineTo(x+r,y+h);s.quadraticCurveTo(x,y+h,x,y+h-r);s.lineTo(x,y+r);s.quadraticCurveTo(x,y,x+r,y);return s}
 const texCache=new Map();
 function txt(t,color,size=96){const k=t+color+size;if(texCache.has(k))return texCache.get(k);const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.fillStyle=color;g.font='600 '+size+'px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(t,64,70);const tx=new THREE.CanvasTexture(c);tx.anisotropy=4;texCache.set(k,tx);return tx}
+const badgeC=new Map();
+function badge(l){if(badgeC.has(l))return badgeC.get(l);const c=document.createElement('canvas');c.width=c.height=192;const g=c.getContext('2d');
+  g.fillStyle='#1f7a8c';g.beginPath();g.arc(96,84,56,0,7);g.fill();g.lineWidth=6;g.strokeStyle='#fff';g.stroke();
+  g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.font='800 70px system-ui,sans-serif';g.fillText(l,96,90);
+  g.fillStyle='#1b2430';g.font='700 26px system-ui,sans-serif';g.fillText('NIVEAU',96,166);const tx=new THREE.CanvasTexture(c);tx.anisotropy=4;badgeC.set(l,tx);return tx}
 function flat(t,x,y,z,sz=.3){const m=new THREE.Mesh(new THREE.PlaneGeometry(sz,sz),new THREE.MeshBasicMaterial({map:txt(t,'#5b3a1c'),transparent:true}));m.rotation.x=-Math.PI/2;m.position.set(x,y,z);boardGroup.add(m)}
 const frameMat=chrome(0xb98a52,60),frameMatB=chrome(0x8f99a8);
 const goldMat=chrome(0xeef1f5,180);
@@ -603,8 +632,8 @@ function mkBoard(z){
     m.position.copy(wp(x,y,z));m.position.y-=.02;m.userData={x,y,z,base,bd:null};boardGroup.add(m);cellMeshes.push(m)}
   for(let x=0;x<5;x++)flat(FILES[x],(x-2)*S,Y+.02,2.5*S+.34,.26);
   for(let y=0;y<5;y++)flat(String(y+1),-(2.5*S+.34),Y+.02,(2-y)*S,.26);
-  const L=new THREE.Sprite(new THREE.SpriteMaterial({map:txt(LV[z],'#2b2b30',120),transparent:true,depthTest:false}));
-  L.position.set(-3.7,Y+.3,0);L.scale.set(1.1,1.1,1);boardGroup.add(L)}
+  const L=new THREE.Sprite(new THREE.SpriteMaterial({map:badge(LV[z]),transparent:true,depthTest:false}));
+  L.position.set(-3.75,Y+.35,0);L.scale.set(1.5,1.5,1);boardGroup.add(L)}
 function buildBoards(){boardGroup.clear();cellMeshes.length=0;frameMeshes.length=0;for(let z=0;z<5;z++)mkBoard(z)}
 // pieces
 const LN={P:'Pion',R:'Tour',N:'Cavalier',B:'Fou',U:'Licorne',Q:'Dame',K:'Roi'};
@@ -920,9 +949,9 @@ function renderHist(){renderStrip();const o=$('hist');if(!hist.length){o.innerHT
   o.innerHTML='<table class="mv">'+rows.map((r,i)=>'<tr><td class="n">'+(i+1)+'.</td><td'+(i==R&&ls=='w'?' class="cur"':'')+'>'+esc(r.w||'…')+'</td><td'+(i==R&&ls=='b'?' class="cur"':'')+'>'+esc(r.b||'')+'</td></tr>').join('')+'</table>';
   const pn=o.closest('.panes');if(pn)pn.scrollTop=pn.scrollHeight}
 function undo(){if(net){ui('Pas d’annulation en ligne');return}if(puzzleMode||!hist.length||thinking)return;if(over){if(!botOn()&&eloDone)return;over=false;archived=false}let h;do{h=hist.pop();ST=h.before;turn=h.s}while(botOn()&&turn!='w'&&hist.length);$('endc').classList.remove('on');sel=null;legal=[];selB=null;slots=[];hintMv=null;sync();ui();renderHist();paint();saveGame()}
-function ui(msg){if(tutoMode){tutoRender(msg);return}if(rpMode){rpRender();return}
+function ui(msg){$('msg').classList.toggle('warn',/^Échec/.test(msg||''));if(tutoMode){tutoRender(msg);return}if(rpMode){rpRender();return}
 {const hb=document.getElementById('hint');if(hb)hb.disabled=!!net||over||puzzleMode||(botOn()&&turn=='b')}if(puzHome&&document.body.dataset.view=='home'){puzMsg=msg||'';const pm=document.getElementById('pz-msg');if(pm)pm.textContent=msg||'Clique une pièce blanche, puis la case où elle va.'}
-  $('turn').textContent=puzBig?(over?'Puzzle résolu':'Puzzle du jour'):over?'Partie terminée':turn=='w'?'Blancs':'Noirs';$('dot').className='dot '+turn;$('msg').textContent=msg||'';$('mode').textContent=net?(net.ranked?'en ligne · classée':'en ligne'):botOn()?'contre bot '+BOT[botLvl].n.toLowerCase():'à deux';renderPlayers()}
+  $('turn').textContent=puzBig?(over?'Puzzle résolu':'Puzzle du jour'):over?'Partie terminée':turn=='w'?'Blancs':'Noirs';$('dot').className='dot '+turn;$('msg').textContent=msg||'';$('mode').textContent=net?(net.ranked?'En ligne · classée':'En ligne'):botOn()?'Contre le bot · '+BOT[botLvl].n+' ▾':'À deux ▾';renderPlayers()}
 const GLW={Q:'♕',R:'♖',B:'♗',U:'✧',N:'♘',P:'♙'},INI={Q:1,R:2,B:2,U:2,N:2,P:10},GL={Q:'♛',R:'♜',B:'♝',U:'✦',N:'♞',P:'♟'},PV={Q:9,R:5,B:3,U:4,N:3,P:1};
 function renderCaps(){if(!ST)return;const cnt={w:{},b:{}};for(const p of ST.m.values())cnt[p.s][p.t]=(cnt[p.s][p.t]||0)+1;
   const mat={w:0,b:0};for(const s of['w','b'])for(const t in PV)mat[s]+=(cnt[s][t]||0)*PV[t];
@@ -1055,7 +1084,7 @@ function commit(m,remote){buzz(cap0(m)?[14,40,14]:12);
 function play(x,y,z){if(tutoMode){tutoPlay(x,y,z);return}if(rpMode||puzBusy)return;const p=ST.m.get(key(x,y,z));if(!(hintMv&&sel&&x==hintMv.t[0]&&y==hintMv.t[1]&&z==hintMv.t[2]))hintMv=null;
   if(sel&&legal.find(t=>t[0]==x&&t[1]==y&&t[2]==z)){commit({k:'p',f:sel,t:[x,y,z]});return}
   if(p&&p.s==turn&&sel&&sel[0]==x&&sel[1]==y&&sel[2]==z){sel=null;legal=[];ui('');paint();return}
-  if(p&&p.s==turn){sel=[x,y,z];selB=null;slots=[];legal=legalAll(ST,turn).filter(m=>m.k=='p'&&m.f[0]==x&&m.f[1]==y&&m.f[2]==z).map(m=>m.t);ui(LN[p.t]+' '+sq(sel)+' : '+(legal.length?legal.length+' coup(s)':'aucun coup possible'))}
+  if(p&&p.s==turn){sel=[x,y,z];selB=null;slots=[];legal=legalAll(ST,turn).filter(m=>m.k=='p'&&m.f[0]==x&&m.f[1]==y&&m.f[2]==z).map(m=>m.t);ui(LN[p.t]+' '+sq(sel)+' : '+(legal.length?legal.length+' coup(s) · point = se déplacer, cercle rouge = prendre':'aucun coup possible'))}
   else{sel=null;legal=[];selB=null;slots=[]}
   paint()}
 // ---------- bot ----------
