@@ -552,6 +552,16 @@ body[data-view] .view{animation:vin .38s cubic-bezier(.2,.9,.3,1)}
 #hist .mv:last-child,#hist>div:last-child{animation:vin .3s}
 #tabbar a svg{transition:background .3s,transform .3s cubic-bezier(.2,1.5,.4,1)}#tabbar a.on svg{animation:tabp .4s cubic-bezier(.2,1.6,.4,1)}@keyframes tabp{from{transform:scale(.7)}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* ---- pièces en 3D partout ---- */
+img.pi{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none;-webkit-user-drag:none;filter:drop-shadow(0 2px 2px #0003)}
+.pq .pk{width:94%;height:94%;display:block;-webkit-text-stroke:0!important;text-shadow:none!important}
+.pq .pk img.pi{transform:translateY(2%)}
+.pq.sel .pk{transform:translateY(-6%) scale(1.08)}
+.lgg .c img.pi,.lgk .c img.pi{position:absolute;inset:4%;width:92%;height:92%}
+.cap{letter-spacing:0;display:flex;align-items:center;gap:0}
+img.ci{width:17px;height:17px;object-fit:contain;margin-right:-5px;vertical-align:middle}
+@media(max-width:640px){img.ci{width:14px;height:14px;margin-right:-4px}}
 </style></head><body>
 <header id="nav">
   <a class="logo2" href="#/"><i><img src="favicon.svg" alt=""></i><span>Échecs 3D</span></a>
@@ -934,6 +944,14 @@ function thumbs(){const out={};let r;try{r=new THREE.WebGLRenderer({antialias:tr
   const c=new THREE.PerspectiveCamera(28,128/160,.1,50);const H={P:.95,R:.95,N:1.12,B:1.35,U:1.2,Q:1.45,K:1.7};
   for(const [t] of RULES){const o=makePiece(t,'w');o.rotation.y=.9;sc.add(o);const h=H[t];c.position.set(0,h*.5+.55,h*2.95);c.lookAt(0,h*.48,0);r.render(sc,c);out[t]=r.domElement.toDataURL();sc.remove(o)}
   r.dispose()}catch(e){}return out}
+const PIMG={w:{},b:{}};
+function buildPimg(){if(PIMG.ok)return;PIMG.ok=1;let r;try{r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.setPixelRatio(1);r.setSize(160,160);r.setClearColor(0,0);
+  const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight(0xffffff,0x556677,1.35));const l=new THREE.DirectionalLight(0xffffff,1.7);l.position.set(3,6,5);sc.add(l);
+  const c=new THREE.PerspectiveCamera(24,1,.1,50);const H={P:.9,R:.95,N:1.12,B:1.35,U:1.2,Q:1.45,K:1.7};
+  for(const sd of['w','b'])for(const t of'KQRBUNP'){const o=makePiece(t,sd);o.rotation.y=sd=='w'?.75:Math.PI+.75;sc.add(o);const bb=new THREE.Box3().setFromObject(o),h=bb.max.y,w=Math.max(bb.max.x-bb.min.x,bb.max.z-bb.min.z);const f=Math.max(h,w*1.05)*1.04;
+    const dd=f/2/Math.tan(12*Math.PI/180)+w*.5;c.position.set(0,h*.5+dd*.22,dd);c.lookAt(0,h*.5,0);r.render(sc,c);PIMG[sd][t]=r.domElement.toDataURL();sc.remove(o)}
+  r.dispose();r.forceContextLoss&&r.forceContextLoss()}catch(e){}}
+const pimg=(t,sd,cls)=>{buildPimg();const u=PIMG[sd][t];return u?'<img class="'+(cls||'pi')+'" alt="'+LN[t]+'" src="'+u+'" draggable="false">':(sd=='w'?PG:PGB)[t]};
 const PG={K:'♔',Q:'♕',R:'♖',B:'♗',U:'✧',N:'♘',P:'♙'},PGB={K:'♚',Q:'♛',R:'♜',B:'♝',U:'✦',N:'♞',P:'♟'};
 // mini-plateaux A à E : cases jouables d'une pièce, calculées par le moteur
 function moveMap(t,pos){const m=new Map();m.set(key(...pos),{t,s:'w'});const St={m,bd:[]};const mv=new Set(pseudo(St,...pos).map(v=>key(...v))),cap=new Set();
@@ -941,12 +959,12 @@ function moveMap(t,pos){const m=new Map();m.set(key(...pos),{t,s:'w'});const St=
   return {mv,cap}}
 function lvlGrids(t,pos){const {mv,cap}=moveMap(t,pos);let h='<div class="lg">';
   for(let z=4;z>=0;z--){let g='';let n=0;for(let y=4;y>=0;y--)for(let x=0;x<5;x++){const k=key(x,y,z);let c='c '+((x+y+z)%2?'l':'d');let tx='';
-      if(x==pos[0]&&y==pos[1]&&z==pos[2]){c+=' me';tx=PG[t]}else if(mv.has(k)){c+=' mv';n++}else if(cap.has(k)){c+=' cp';n++}
+      if(x==pos[0]&&y==pos[1]&&z==pos[2]){c+=' me';tx=pimg(t,'w')}else if(mv.has(k)){c+=' mv';n++}else if(cap.has(k)){c+=' cp';n++}
       g+='<i class="'+c+'">'+tx+'</i>'}
     h+='<div class="lgl'+(z==pos[2]?' cur':'')+'"><div class="lgg">'+g+'</div><b>'+LV[z]+'</b><small>'+(n?n+' case'+(n>1?'s':''):'—')+'</small></div>'}
   return h+'</div>'}
 function startGrid(z,side){let g='';const St=newState();for(let y=4;y>=0;y--)for(let x=0;x<5;x++){const p=St.m.get(key(x,y,z));
-  g+='<i class="c '+((x+y+z)%2?'l':'d')+(p?' pp '+p.s:'')+'">'+(p?(p.s=='w'?PG:PGB)[p.t]:'')+'</i>'}
+  g+='<i class="c '+((x+y+z)%2?'l':'d')+(p?' pp '+p.s:'')+'">'+(p?pimg(p.t,p.s):'')+'</i>'}
   return '<div class="lgl big"><div class="lgg">'+g+'</div><b>Niveau '+LV[z]+'</b><small>'+side+'</small></div>'}
 const STEPS='';
 function buildRules(){const th=thumbs();
@@ -1042,7 +1060,7 @@ function ui(msg){$('msg').classList.toggle('warn',/^Échec/.test(msg||''));if(tu
 const GLW={Q:'♕',R:'♖',B:'♗',U:'✧',N:'♘',P:'♙'},INI={Q:1,R:2,B:2,U:2,N:2,P:10},GL={Q:'♛',R:'♜',B:'♝',U:'✦',N:'♞',P:'♟'},PV={Q:9,R:5,B:3,U:4,N:3,P:1};
 function renderCaps(){if(!ST)return;const cnt={w:{},b:{}};for(const p of ST.m.values())cnt[p.s][p.t]=(cnt[p.s][p.t]||0)+1;
   const mat={w:0,b:0};for(const s of['w','b'])for(const t in PV)mat[s]+=(cnt[s][t]||0)*PV[t];
-  for(const s of['w','b']){const o=s=='w'?'b':'w';let h='';for(const t of'QRBUNP')for(let i=cnt[o][t]||0;i<INI[t];i++)h+=(o=='w'?GLW:GL)[t];const d=mat[s]-mat[o];$('cap-'+s).innerHTML=h+(d>0?'<em>+'+d+'</em>':'')}}
+  for(const s of['w','b']){const o=s=='w'?'b':'w';let h='';for(const t of'QRBUNP')for(let i=cnt[o][t]||0;i<INI[t];i++)h+=pimg(t,o,'ci');const d=mat[s]-mat[o];$('cap-'+s).innerHTML=h+(d>0?'<em>+'+d+'</em>':'')}}
 const BDN={B1:'Attaque blanche, côté dame',B2:'Attaque blanche, côté roi',N1:'Attaque noire, côté dame',N2:'Attaque noire, côté roi'};
 function renderBoardsList(){const o=$('bdlist');if(!o||!ST||!ST.bd||puzzleMode)return;
   o.innerHTML=ST.bd.map(b=>{const c=controller(ST,b),can=!over&&c==turn&&!thinking&&!(botOn()&&turn=='b')&&!(net&&turn!=net.me);
@@ -1123,7 +1141,7 @@ function renderPick(){const g=$('pk-g'),lv=$('pk-lv');if(!g||!ST)return;
     let st='';if(legal.find(t=>eq(t,x,y,z))){cls.push(p?'cp':'mv');st=' style="--dl:'+(dl++*0.025).toFixed(3)+'s"'}
     if(pkLand&&eq(pkLand,x,y,z))cls.push('land');
     const co=(c==0?'<span class="co">'+(y+1)+'</span>':'')+(r==4?'<span class="co" style="left:auto;right:3px">'+FILES[x]+'</span>':'');
-    q+='<button class="'+cls.join(' ')+'" data-c="'+x+','+y+'"'+st+' aria-label="'+LV[z]+FILES[x]+(y+1)+(p?' '+LN[p.t]:'')+'">'+co+(p?'<span class="pk '+p.s+(p.t=='U'?' u':'')+'">'+PKG[p.t]+'</span>':'')+'</button>'}
+    q+='<button class="'+cls.join(' ')+'" data-c="'+x+','+y+'"'+st+' aria-label="'+LV[z]+FILES[x]+(y+1)+(p?' '+LN[p.t]:'')+'">'+co+(p?'<span class="pk '+p.s+'">'+pimg(p.t,p.s)+'</span>':'')+'</button>'}
   g.innerHTML=q;pkLand=null;
   $('pk-t').textContent='Niveau '+LV[z]+(z==0?' (en bas)':z==4?' (en haut)':'');
   $('pk-s').textContent=sel?LN[ST.m.get(key(...sel))?.t]+' '+sq(sel)+(legal.length?' · '+legal.length+' coup'+(legal.length>1?'s':''):''):'';
