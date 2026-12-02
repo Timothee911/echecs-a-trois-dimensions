@@ -657,14 +657,19 @@ body.trn.tdone.tlast .acts #reset:after{content:"Terminer la série"}
 @keyframes cpIn{from{opacity:0;transform:scale(1.25)}}
 @keyframes cpBob{50%{transform:translateY(-2px)}}
 @media (prefers-reduced-motion:reduce){#pk-g .pq.cp .pk{animation:none}}
+
+/* ---- emplacement du compte (badge Tim-dev) en haut à droite ---- */
+#acct{display:flex;align-items:center;min-width:0}
+#acct>*{position:static!important;inset:auto!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;transform:none!important;margin:0!important;z-index:auto!important}
+.pfs .achgrid{margin-bottom:6px}
 </style></head><body>
 <header id="nav">
   <a class="logo2" href="#/"><i><img src="favicon.svg" alt=""></i><span>Échecs 3D</span></a>
-  <a class="lk" data-v="home" href="#/">Accueil</a><a class="lk" data-v="play" href="#/jouer">Jouer</a><a class="lk" data-v="train" href="#/entrainement">Entraînement</a><a class="lk" data-v="rank" href="#/classement">Classement</a><a class="lk" data-v="prof" href="#/profil">Profil</a><a class="lk" data-v="rules" href="#/regles">Règles</a>
+  <a class="lk" data-v="home" href="#/">Accueil</a><a class="lk" data-v="train" href="#/entrainement">Entraînement</a><a class="lk" data-v="rank" href="#/classement">Classement</a><a class="lk" data-v="prof" href="#/profil">Profil</a><a class="lk" data-v="rules" href="#/regles">Règles</a>
   <span class="sp"></span>
   <button class="ibtn" id="snd" aria-label="Couper le son" title="Son"><svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M16 9l5 6M21 9l-5 6"/></svg></button>
   <button class="ibtn" id="theme" aria-label="Changer de thème"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
-  <button class="cta" id="cta">Jouer</button>
+  <div id="acct" aria-label="Compte"></div>
 </header>
 <div id="views">
 <section id="home-view" class="view"><div class="wrap">
@@ -677,8 +682,6 @@ body.trn.tdone.tlast .acts #reset:after{content:"Terminer la série"}
         <button class="hbtn pri" id="h-bot"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>Jouer contre le bot</button>
         <button class="hbtn" id="h-net"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>Inviter un ami</button>
         <button class="hbtn" id="h-two"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5c2.2.7 3.5 2.6 3.5 5.5"/></svg>Local à deux</button>
-        <button class="hbtn" id="h-puz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3h4v2.5a1.5 1.5 0 0 0 3 0V3h4v7h-2.5a1.5 1.5 0 0 0 0 3H21v8h-7v-2.5a1.5 1.5 0 0 0-3 0V21H3v-8h2.5a1.5 1.5 0 0 0 0-3H3V3z"/></svg>Puzzle du jour</button>
-        <button class="hbtn tutob" id="h-tuto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M7 10.5V16c0 1.2 2.2 3 5 3s5-1.8 5-3v-5.5"/></svg><span id="h-tuto-t">Apprendre en jouant</span></button>
         <button class="hbtn txt" id="h-rules">Voir les règles</button>
       </div>
     </div>
@@ -698,7 +701,7 @@ body.trn.tdone.tlast .acts #reset:after{content:"Terminer la série"}
 <section id="rules-view" class="view"><div class="rk wide"><h2>Règles</h2><p>Tout pour bien jouer aux échecs en trois dimensions : le plateau, chaque pièce en détail, et le déroulement d’une partie.</p><div id="rules-page"></div></div></section>
 <section id="train-view" class="view"><div class="rk wide trk"><h2>Entraînement</h2><p>Des exercices de plus en plus difficiles. Gagne jusqu’à 3 étoiles par exercice ; chaque série débloque la suivante.</p><div id="train-page"></div></div></section>
 <section id="prof-view" class="view"><div class="rk wide pfk"><div id="pf-page"></div></div></section>
-<section id="rank-view" class="view"><div class="rk"><h2>Classement</h2><p id="rank-sub">Ton ELO face aux bots, et face aux autres joueurs.</p><div class="rseg" id="rseg"><button data-t="season">🗓️ Saison</button><button data-t="world">🌍 Mondial</button><button data-t="local">📱 Local</button><button data-t="ach">🏆 Succès</button></div><div id="rank-me"></div><div id="rank-list"></div></div></section>
+<section id="rank-view" class="view"><div class="rk"><h2>Classement</h2><p id="rank-sub">Ton ELO face aux bots, et face aux autres joueurs.</p><div class="rseg" id="rseg"><button data-t="season">🗓️ Saison</button><button data-t="world">🌍 Mondial</button><button data-t="local">📱 Local</button></div><div id="rank-me"></div><div id="rank-list"></div></div></section>
 <div id="play-view" class="view">
 <main id="stage">
   <div class="pbar top" id="pc-b"><div class="av b">♚</div><div class="pinfo"><input class="pname" id="nm-b" maxlength="16" aria-label="Nom des Noirs"><div class="psub"><span class="cap" id="cap-b"></span><span class="delta" id="dl-b"></span></div></div><div class="elo"><b id="el-b">1200</b><span>ELO</span></div></div>
@@ -731,7 +734,6 @@ body.trn.tdone.tlast .acts #reset:after{content:"Terminer la série"}
 </aside></div></div>
 <nav id="tabbar">
   <a data-v="home" href="#/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Accueil</a>
-  <a data-v="play" href="#/jouer"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>Jouer</a>
   <a data-v="train" href="#/entrainement"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>Entraîner</a>
   <a data-v="rank" href="#/classement"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 20V11M12 20V5M18 20v-6"/></svg>Classement</a>
   <a data-v="prof" href="#/profil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>Profil</a>
@@ -1673,7 +1675,7 @@ function achUnlock(id,silent){const a=ACH.find(x=>x.id==id);if(!a||achHas(id))re
   const s=achStore();s[id]=Date.now();store.set('c3d-ach',s);
   if(!silent){achQueue.push(a);achPump()}
   if(typeof sbProgress==='function')sbProgress();
-  if(document.body.dataset.view=='rank'&&rankTab=='ach')buildRank();return true}
+  if(document.body.dataset.view=='prof')buildAch();return true}
 function achPump(){if(achShowing||!achQueue.length)return;achShowing=true;const a=achQueue.shift();
   let e=document.getElementById('achT');if(!e){e=document.createElement('div');e.id='achT';document.body.appendChild(e)}
   e.innerHTML='<span class="ai">'+a.i+'</span><div><small>Succès débloqué · '+achCount()+'/'+ACH.length+'</small><b>'+esc(a.t)+'</b></div>';
@@ -1703,10 +1705,10 @@ function achBackfill(){try{const gl=store.get('c3d-gl',[]),old=store.get('c3d-ga
   if(tutoCount()>=LESSONS.length)achUnlock('tuto',true);
   const z=pzs(),hs=z.hist||{},v=Object.values(hs);
   if(v.includes(1)||(z.solved&&z.first))achUnlock('puz_first',true);if((z.record||0)>=7)achUnlock('puz_streak7',true);if(v.length>=10)achUnlock('puz_total10',true)}catch(e){}}
-function buildAch(){const s=achStore(),n=achCount(),pc=Math.round(n/ACH.length*100);
-  $('rank-me').innerHTML='<div class="achh"><div><b>'+n+' / '+ACH.length+'</b><span>succès débloqués</span></div><div class="achb"><i style="width:'+pc+'%"></i></div></div>';
+function buildAch(hd,ls){hd=hd||$('pf-achh');ls=ls||$('pf-achl');if(!hd||!ls)return;const s=achStore(),n=achCount(),pc=Math.round(n/ACH.length*100);
+  hd.innerHTML='<div class="achh"><div><b>'+n+' / '+ACH.length+'</b><span>succès débloqués</span></div><div class="achb"><i style="width:'+pc+'%"></i></div></div>';
   const groups=[...new Set(ACH.map(a=>a.g))];
-  $('rank-list').innerHTML=groups.map(g=>'<h4 class="achg">'+g+'</h4><div class="achgrid">'+ACH.filter(a=>a.g==g).map(a=>{const t=s[a.id],d=t?new Date(t):null;
+  ls.innerHTML=groups.map(g=>'<h4 class="achg">'+g+'</h4><div class="achgrid">'+ACH.filter(a=>a.g==g).map(a=>{const t=s[a.id],d=t?new Date(t):null;
     return '<div class="ach'+(t?' ok':'')+'"><div class="ai">'+(t?a.i:'🔒')+'</div><div class="at"><b>'+esc(a.t)+'</b><span>'+esc(a.d)+'</span>'+(t?'<small>Débloqué le '+String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear()+'</small>':'')+'</div></div>'}).join('')+'</div>').join('')}
 // ---------- progression en ligne & profil public ----------
 let sbPT=0;
@@ -1917,10 +1919,11 @@ function buildProf(){const P=$('pf-page');if(!P)return;const me=sbSess&&sbSess.u
   let h='<div class="pfh"><div class="pav" style="background:linear-gradient(135deg,hsl('+hue+' 55% 48%),hsl('+((hue+40)%360)+' 55% 32%))">'+esc((players.w.name||'?').slice(0,1).toUpperCase())+'</div><div class="who"><label>Ton pseudo</label><input id="pf-name" maxlength="16" value="'+esc(players.w.name)+'" aria-label="Ton pseudo"><small>'+(w?'ELO mondial '+w.elo+(me?badgeOf(me):''):'ELO local '+players.w.elo)+(w&&w.season==S?' · saison : '+(w.season_pts>0?'+':'')+w.season_pts+' pts':'')+'</small></div></div>';
   h+='<div class="pfg">'+[[w?w.elo:'—','ELO mondial'],[players.w.elo,'ELO local'],[st.games||0,'parties'],[st.wins||0,'victoires'],['★ '+trS,'étoiles d’entraînement'],[ac+'/'+ACH.length,'succès'],[(pz.streak||0)+' 🔥','série de puzzles'],[w&&w.season==S?((w.season_pts>0?'+':'')+w.season_pts):'—','pts de saison']].map((x,i)=>tile(x[0],x[1],i)).join('')+'</div>';
   const cur=store.get('c3d-btheme','bois');
+  h+='<div class="pfs"><h3>🏆 Succès</h3><div id="pf-achh"></div><div id="pf-achl"></div></div>';
   h+='<div class="pfs"><h3>🎨 Thème du plateau</h3><p>Débloque de nouveaux plateaux en gagnant des succès (tu en as '+ac+').</p><div class="thg">'+BTH.map(t=>{const ok=ac>=t.need;return '<button class="thc'+(t.id==cur?' on':'')+(ok?'':' lk')+'" data-th="'+t.id+'" '+(ok?'':'aria-disabled="true"')+' style="--l:'+t.css[0]+';--d:'+t.css[1]+';--e:'+t.css[2]+'"><div class="sw">'+'<i></i>'.repeat(16)+'</div>'+t.n+'<small>'+(ok?(t.id==cur?'Choisi':'Disponible'):'🔒 '+t.need+' succès')+'</small></button>'}).join('')+'</div></div>';
   h+='<div class="pfs"><h3>🌗 Apparence</h3><div class="mdg"><button class="wbtn'+(document.documentElement.dataset.theme!='dark'?' pri':'')+'" data-md="light">☀️ Clair</button><button class="wbtn'+(document.documentElement.dataset.theme=='dark'?' pri':'')+'" data-md="dark">🌙 Sombre</button></div></div>';
   h+='<div class="pfs"><h3>👥 Amis</h3><p>'+(me?'Vois qui est en ligne et invite-le en un clic.':'Joue une partie classée pour créer ton profil mondial et ajouter des amis.')+'</p><div class="frl" id="pf-fr"></div>'+(me?'<div class="pfl" style="margin-top:12px"><button class="wbtn" id="pf-link">🔗 Partager mon lien ami</button><button class="wbtn" id="pf-ref">↻ Actualiser</button></div>':'')+'</div>';
-  h+='<div class="pfs"><h3>📚 Plus</h3><div class="pfl">'+(me?'<button class="wbtn" id="pf-me">👤 Ma fiche publique</button>':'')+'<button class="wbtn" id="pf-ach">🏆 Mes succès</button><button class="wbtn" id="pf-rules">📖 Règles du jeu</button><button class="wbtn" id="pf-tuto">🎓 Tutoriel</button></div></div>';
+  h+='<div class="pfs"><h3>📚 Plus</h3><div class="pfl">'+(me?'<button class="wbtn" id="pf-me">👤 Ma fiche publique</button>':'')+'<button class="wbtn" id="pf-rules">📖 Règles du jeu</button><button class="wbtn" id="pf-tuto">🎓 Tutoriel</button></div></div>';
   P.innerHTML=h;
   const i=$('pf-name');i.onchange=()=>{const v=i.value.slice(0,16).trim();if(!v){i.value=players.w.name;return}players.w.name=v;store.set('c3d-players',players);$('nm-w').value=v;if(sbOn())sbName(v);toast('Pseudo enregistré');buildProf()};
   P.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{const t=BTH.find(x=>x.id==b.dataset.th);if(ac<t.need){toast('Encore '+(t.need-ac)+' succès pour débloquer « '+t.n+' »');return}store.set('c3d-btheme',t.id);applyBoardTheme(t.id);buzz(10);buildProf()});
@@ -1928,9 +1931,8 @@ function buildProf(){const P=$('pf-page');if(!P)return;const me=sbSess&&sbSess.u
   if($('pf-link'))$('pf-link').onclick=async()=>{const url=location.origin+location.pathname+'#/joueur/'+me;try{if(navigator.share&&matchMedia('(pointer:coarse)').matches){await navigator.share({title:'Ajoute-moi sur Échecs 3D',url});return}}catch(e){if(e&&e.name=='AbortError')return}try{await navigator.clipboard.writeText(url);toast('Lien copié : envoie-le à tes amis !')}catch(e){prompt('Copie ce lien :',url)}};
   if($('pf-ref'))$('pf-ref').onclick=()=>{presStart();friends.forEach(f=>presPing(f.id))};
   if($('pf-me'))$('pf-me').onclick=()=>openProfile(me);
-  $('pf-ach').onclick=()=>{rankTab='ach';store.set('c3d-rtab',rankTab);location.hash='#/classement'};
   $('pf-rules').onclick=()=>{location.hash='#/regles'};$('pf-tuto').onclick=()=>startTuto();
-  renderFriends();if(me){presStart();if(prReady)friends.forEach(f=>{if(prOn.get(f.id)!='on')presPing(f.id)})}}
+  buildAch();renderFriends();if(me){presStart();if(prReady)friends.forEach(f=>{if(prOn.get(f.id)!='on')presPing(f.id)})}}
 // carte « Classement » de l'accueil : ELO mondial (avec copie gardée pour le hors ligne)
 let wCache=store.get('c3d-wtop',null),wAt=0,wState='';
 function renderRankCard(){const el=$('c-rank');if(!el)return;
@@ -1954,11 +1956,10 @@ async function refreshWorld(force){if(!sbOn()||!navigator.onLine)return;if(!forc
 addEventListener('online',()=>refreshWorld(true));
 function rankRows(){const me=players.w,rows=[{n:me.name,e:me.elo,sub:me.g+' partie(s) jouée(s)',me:true},{n:'Bot · Fort',e:BOT[3].e,sub:'Niveau fixe'},{n:'Bot · Moyen',e:BOT[2].e,sub:'Niveau fixe'},{n:'Bot · Facile',e:BOT[1].e,sub:'Niveau fixe'}];rows.sort((a,b)=>b.e-a.e);return rows}
 function buildRank(){
-  const sg=$('rseg');sg.querySelector('[data-t=world]').style.display=sbOn()?'':'none';sg.querySelector('[data-t=season]').style.display=sbOn()?'':'none';const tab=(rankTab=='world'||rankTab=='season')&&!sbOn()?'local':rankTab;
+  const sg=$('rseg');sg.querySelector('[data-t=world]').style.display=sbOn()?'':'none';sg.querySelector('[data-t=season]').style.display=sbOn()?'':'none';if(rankTab=='ach')rankTab='season';const tab=(rankTab=='world'||rankTab=='season')&&!sbOn()?'local':rankTab;
   sg.querySelectorAll('button').forEach(b=>{b.classList.toggle('on',b.dataset.t==tab);b.onclick=()=>{rankTab=b.dataset.t;store.set('c3d-rtab',rankTab);buildRank()}});
   if(tab=='world'){buildWorld();return}
   if(tab=='season'){buildSeason();return}
-  if(tab=='ach'){buildAch();return}
   $('rank-me').innerHTML='';const rows=rankRows();
   $('rank-list').innerHTML=rows.map((r,i)=>'<div class="rrow'+(r.me?' me':'')+'"><span class="n">'+(i+1)+'</span><div class="nm">'+r.n.replace(/</g,'&lt;')+(r.me?' (toi)':'')+'<small>'+r.sub+'</small></div><span class="e">'+r.e+'</span></div>').join('')}
 
@@ -2073,17 +2074,26 @@ document.querySelectorAll('#nav a.lk,#tabbar a').forEach(a=>a.onclick=e=>{e.prev
 function goPuzzle(){setView('home',true);if(location.hash!=='#/puzzle')history.replaceState(null,'','#/puzzle');
   document.querySelectorAll('#nav a.lk,#tabbar a').forEach(a=>a.classList.toggle('on',a.dataset.v=='puz'));
   const c=$('c-puz');requestAnimationFrame(()=>{c.scrollIntoView({behavior:'smooth',block:'start'});c.classList.remove('flash');void c.offsetWidth;c.classList.add('flash')})}
-$('h-puz').onclick=goPuzzle;
-$('cta').onclick=()=>setView('play');
+
+
 function startMode(lvl){netAbortAll();const want=lvl===undefined?(botOn()?botLvl:2):lvl;
   if(saved&&!net&&saved.hist.length&&((want==0)==(botLvl==0))&&(want==0||want==botLvl)){setView('play');return}
   saved=null;if(!botLvl&&lvl===undefined)lvl=2;const v=lvl===undefined?(botOn()?botLvl:2):lvl;botLvl=v;store.set('c3d-bot',botLvl);$('opp').value=String(botLvl);init();paint();applyMode();setView('play')}
+
+// badge du compte (script Tim-dev) : on le range en haut à droite, à la place de l'ancien bouton « Jouer »
+(function(){const slot=$('acct');if(!slot)return;const mine=new Set(['nav','views','tabbar','profm','netm','invt','offt','achT']);
+  const isBadge=el=>{if(!(el instanceof HTMLElement)||mine.has(el.id)||/^(SCRIPT|STYLE|LINK|NOSCRIPT)$/.test(el.tagName)||el.dataset.acct)return false;
+    const cs=getComputedStyle(el);if(cs.position!='fixed')return false;const r=el.getBoundingClientRect();
+    return r.width>20&&r.height>10&&r.width<420&&r.height<120&&r.left<innerWidth/2&&r.top>innerHeight/2};
+  function grab(){for(const el of [...document.body.children]){let t=null;if(isBadge(el))t=el;else if(!mine.has(el.id))for(const c of el.children||[])if(isBadge(c)){t=c;break}
+    if(t){t.dataset.acct='1';slot.appendChild(t);slot.classList.add('has')}}}
+  new MutationObserver(grab).observe(document.body,{childList:true});[0,600,2000,5000].forEach(d=>setTimeout(grab,d))})();
 $('h-bot').onclick=()=>startMode(botOn()?botLvl:2);
 $('h-two').onclick=()=>startMode(0);
 $('h-rules').onclick=()=>setView('rules');
-$('h-tuto').onclick=()=>startTuto();
+
 $('rp-start').onclick=()=>{rpStop();rpSet(0)};$('rp-prev').onclick=()=>{rpStop();rpSet(rpI-1)};$('rp-next').onclick=()=>{rpStop();rpSet(rpI+1,true)};$('rp-end').onclick=()=>{rpStop();rpSet(rpHist.length)};$('rp-play').onclick=rpToggle;$('rp-range').oninput=e=>{rpStop();rpSet(+e.target.value)};
-function tutoBtn(){const n=tutoCount();$('h-tuto-t').textContent=n>=LESSONS.length?'Revoir le tutoriel':n?'Continuer le tutoriel · '+n+'/'+LESSONS.length:'Apprendre en jouant'}
+function tutoBtn(){if(!$('h-tuto-t'))return;const n=tutoCount();$('h-tuto-t').textContent=n>=LESSONS.length?'Revoir le tutoriel':n?'Continuer le tutoriel · '+n+'/'+LESSONS.length:'Apprendre en jouant'}
 // ---------- jouer avec un ami (connexion directe navigateur à navigateur, sans compte) ----------
 // Serveur de mise en relation : toujours le serveur officiel de PeerJS. Un autre serveur n'est accepté que sur l'ordinateur lui-même (tests), jamais depuis un lien.
 const NETCFG=(()=>{const q=new URLSearchParams(location.search).get('ph');const m=q&&/^(127\.0\.0\.1|localhost):(\d{2,5})$/.exec(q);if(!m||!/^(127\.0\.0\.1|localhost)$/.test(location.hostname))return {};return {host:m[1],port:+m[2],path:'/',secure:false}})();
