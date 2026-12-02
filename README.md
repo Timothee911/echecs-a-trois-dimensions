@@ -30,3 +30,7 @@ Puis ouvrir http://localhost:8000
 
 `supabase2.sql` ajoute le profil public, les succès synchronisés et les parties en ligne classées
 (l'ELO ne change que si les deux joueurs envoient le même résultat).
+
+### Saisons (script n°3)
+
+Pour activer les saisons mensuelles, coller `supabase3.sql` dans Supabase > SQL Editor > New query, puis « Run ». Le script peut être relancé sans risque.

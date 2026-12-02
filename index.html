@@ -590,6 +590,20 @@ body.trn .acts #reset:after{content:"Quitter"}
 @media(max-width:640px){body.trn #tdots{display:none!important}body.trn #trctr{margin-top:4px}body.tuto #pk-g{--s:min(calc(100vw - 92px),214px)!important}body.tuto .acts{margin-top:0}body.tuto #msg{white-space:normal!important}}
 body.trn.tdone .acts #reset:after{content:"Exercice suivant →"}
 body.trn.tdone.tlast .acts #reset:after{content:"Terminer la série"}
+
+/* ---- saisons ---- */
+.sshd{border-radius:20px;padding:18px 20px;margin-bottom:14px;color:#fff;background:linear-gradient(135deg,#1f7a8c,#145566 60%,#0e3d4a);box-shadow:0 14px 34px #1f7a8c33;position:relative;overflow:hidden}
+.sshd:after{content:"🗓️";position:absolute;right:-6px;top:-14px;font-size:96px;opacity:.13;transform:rotate(12deg)}
+.sshd small{display:block;font:800 11px inherit;font-family:inherit;letter-spacing:.14em;opacity:.75}.sshd b{display:block;font-size:26px;letter-spacing:-.02em;margin:2px 0 4px;text-transform:capitalize}.sshd span{font-size:13px;opacity:.85;line-height:1.4;display:block}
+.sshd .smy{margin-top:12px;display:flex;gap:10px;flex-wrap:wrap}.sshd .smy i{font-style:normal;background:#ffffff22;border-radius:99px;padding:6px 12px;font-size:13px;font-weight:700}
+.podium{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:8px;align-items:end;margin:4px 0 16px}
+.podium .pd{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 8px;text-align:center;cursor:pointer;animation:vin .45s both}
+.podium .pd .m{font-size:30px;line-height:1}.podium .pd b{display:block;font-size:14px;margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.podium .pd small{color:var(--mut);font-size:12px}
+.podium .pd.p1{padding-top:20px;border-color:#e8c36a;box-shadow:0 10px 26px #c8962b26}.podium .pd.p1 .m{font-size:40px}
+.podt{font:700 13px inherit;font-family:inherit;color:var(--mut);margin:6px 0 8px;text-align:center}
+.spts.up{color:#16a34a}.spts.dn{color:#dc2626}
+.bdg{font-size:.9em;margin-left:5px;cursor:help}
+.rseg button{white-space:nowrap}@media(max-width:640px){.rseg button{font-size:12.5px;padding:10px 2px}}
 </style></head><body>
 <header id="nav">
   <a class="logo2" href="#/"><i><img src="favicon.svg" alt=""></i><span>Échecs 3D</span></a>
@@ -630,7 +644,7 @@ body.trn.tdone.tlast .acts #reset:after{content:"Terminer la série"}
 </div></section>
 <section id="rules-view" class="view"><div class="rk wide"><h2>Règles</h2><p>Tout pour bien jouer aux échecs en trois dimensions : le plateau, chaque pièce en détail, et le déroulement d’une partie.</p><div id="rules-page"></div></div></section>
 <section id="train-view" class="view"><div class="rk wide trk"><h2>Entraînement</h2><p>Des exercices de plus en plus difficiles. Gagne jusqu’à 3 étoiles par exercice ; chaque série débloque la suivante.</p><div id="train-page"></div></div></section>
-<section id="rank-view" class="view"><div class="rk"><h2>Classement</h2><p id="rank-sub">Ton ELO face aux bots, et face aux autres joueurs.</p><div class="rseg" id="rseg"><button data-t="world">🌍 Mondial</button><button data-t="local">📱 Local</button><button data-t="ach">🏆 Succès</button></div><div id="rank-me"></div><div id="rank-list"></div></div></section>
+<section id="rank-view" class="view"><div class="rk"><h2>Classement</h2><p id="rank-sub">Ton ELO face aux bots, et face aux autres joueurs.</p><div class="rseg" id="rseg"><button data-t="season">🗓️ Saison</button><button data-t="world">🌍 Mondial</button><button data-t="local">📱 Local</button><button data-t="ach">🏆 Succès</button></div><div id="rank-me"></div><div id="rank-list"></div></div></section>
 <div id="play-view" class="view">
 <main id="stage">
   <div class="pbar top" id="pc-b"><div class="av b">♚</div><div class="pinfo"><input class="pname" id="nm-b" maxlength="16" aria-label="Nom des Noirs"><div class="psub"><span class="cap" id="cap-b"></span><span class="delta" id="dl-b"></span></div></div><div class="elo"><b id="el-b">1200</b><span>ELO</span></div></div>
@@ -1649,8 +1663,8 @@ async function openProfile(id){if(!sbOn())return;if(!navigator.onLine){toast('Pa
     const ach=Array.isArray(p.ach)?p.ach:null,since=p.created_at?new Date(p.created_at).toLocaleDateString('fr-FR',{month:'long',year:'numeric'}):'';
     const tile=(v,l)=>'<div class="pt"><b>'+v+'</b><span>'+l+'</span></div>';
     const resTxt={w:'Victoire',l:'Défaite',d:'Nulle'};
-    B.innerHTML='<div class="phead"><div class="pav" style="background:linear-gradient(135deg,hsl('+avHue(p.id)+' 55% 48%),hsl('+((avHue(p.id)+40)%360)+' 55% 32%))">'+esc((p.name||'?').slice(0,1).toUpperCase())+'</div><div class="pwho"><h3>'+esc(p.name)+(me?' <em>(toi)</em>':'')+'</h3><small>'+(g?(rk?'Rang '+rk+' mondial':'Classé'):'Pas encore classé')+(since?' · joueur depuis '+since:'')+'</small></div><div class="pelo"><b>'+(g?p.elo:'—')+'</b><span>ELO</span></div></div>'+
-      '<div class="pstats">'+tile(g,'parties')+tile(p.wins||0,'victoires')+tile(p.losses||0,'défaites')+tile(p.draws||0,'nulles')+tile(g?wr+' %':'—','de victoires')+tile(g?p.best:'—','record ELO')+(ach?tile(p.streak||0,'série puzzle')+tile(p.puzzles||0,'puzzles résolus'):'')+'</div>'+
+    B.innerHTML='<div class="phead"><div class="pav" style="background:linear-gradient(135deg,hsl('+avHue(p.id)+' 55% 48%),hsl('+((avHue(p.id)+40)%360)+' 55% 32%))">'+esc((p.name||'?').slice(0,1).toUpperCase())+'</div><div class="pwho"><h3>'+esc(p.name)+badgeOf(p.id)+(me?' <em>(toi)</em>':'')+'</h3><small>'+(g?(rk?'Rang '+rk+' mondial':'Classé'):'Pas encore classé')+(since?' · joueur depuis '+since:'')+'</small></div><div class="pelo"><b>'+(g?p.elo:'—')+'</b><span>ELO</span></div></div>'+
+      '<div class="pstats">'+tile(g,'parties')+tile(p.wins||0,'victoires')+tile(p.losses||0,'défaites')+tile(p.draws||0,'nulles')+tile(g?wr+' %':'—','de victoires')+tile(g?p.best:'—','record ELO')+(p.season==seasonOf()?tile((p.season_pts>0?'+':'')+p.season_pts,'pts de saison'):'')+(ach?tile(p.streak||0,'série puzzle')+tile(p.puzzles||0,'puzzles résolus'):'')+'</div>'+
       (ach?'<h4>Succès <small>'+ach.length+' / '+ACH.length+'</small></h4><div class="pbad">'+ACH.map(a=>'<span class="'+(ach.includes(a.id)?'ok':'')+'" title="'+esc(a.t)+'">'+(ach.includes(a.id)?a.i:'·')+'</span>').join('')+'</div>':'')+
       '<h4>Parties récentes</h4>'+(log.length?'<div class="plog">'+log.map(l=>{const dt=new Date(l.at);return '<div class="pl '+l.res+'"><i></i><div><b>'+(resTxt[l.res]||'')+'</b><small>'+esc(l.opp)+' · '+String(dt.getDate()).padStart(2,'0')+'/'+String(dt.getMonth()+1).padStart(2,'0')+'</small></div><span class="dl '+(l.delta>0?'up':l.delta<0?'dn':'eq')+'">'+(l.delta>0?'+':l.delta<0?'−':'±')+Math.abs(l.delta)+'</span></div>'}).join('')+'</div>':'<p class="wnote">Aucune partie enregistrée pour l’instant.</p>')+
       '<button class="wbtn full" id="prof-share">🔗 '+(me?'Partager mon profil':'Copier le lien du profil')+'</button>';
@@ -1748,6 +1762,32 @@ async function sbTop(){const {j}=await sbFetch('/rest/v1/players?select=id,name,
 async function sbRankOf(elo){const {r}=await sbFetch('/rest/v1/players?select=id&games=gt.0&elo=gt.'+elo,{method:'HEAD',headers:{Prefer:'count=exact'}});const c=r.headers.get('content-range');return c?+(c.split('/')[1])+1:null}
 
 let worldSeq=0;
+
+// ---------- saisons (un mois = une saison) ----------
+function seasonOf(d=new Date()){const f=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit'}).formatToParts(d);const y=f.find(x=>x.type=='year').value,m=f.find(x=>x.type=='month').value;return y+'-'+m}
+const seasonPrev=s=>{let [y,m]=s.split('-').map(Number);m--;if(!m){m=12;y--}return y+'-'+String(m).padStart(2,'0')};
+const seasonName=s=>{const [y,m]=s.split('-').map(Number);return new Date(y,m-1,15).toLocaleDateString('fr-FR',{month:'long',year:'numeric'})};
+const seasonLeft=()=>{const s=seasonOf(),[y,m]=s.split('-').map(Number);const end=new Date(Date.UTC(m==12?y+1:y,m%12,1,-1));return Math.max(0,Math.ceil((end-Date.now())/864e5))};
+let sbBadge=store.get('c3d-sbadge',null),sbBadgeAt=0;
+const MEDAL=['🥇','🥈','🥉'];
+function badgeOf(id){if(!sbBadge||!sbBadge.ids)return '';const r=sbBadge.ids[id];return r?'<span class="bdg" title="'+(r==1?'Champion':r==2?'2e':'3e')+' de la saison '+esc(seasonName(sbBadge.s))+'">'+MEDAL[r-1]+'</span>':''}
+async function seasonBoard(s,n=50){return await sbRpc('season_board',{p_season:s,p_limit:n})||[]}
+async function refreshBadges(force){const prev=seasonPrev(seasonOf());if(!sbOn()||!navigator.onLine)return;if(!force&&sbBadge&&sbBadge.s==prev&&Date.now()-sbBadgeAt<6e5)return;
+  try{const rows=await seasonBoard(prev,3);const ids={};rows.forEach((r,i)=>ids[r.id]=i+1);sbBadge={s:prev,ids,top:rows};sbBadgeAt=Date.now();store.set('c3d-sbadge',sbBadge)}catch(e){}}
+let seasonSeq=0;
+async function buildSeason(){const seq=++seasonSeq,L=$('rank-list'),M=$('rank-me');const S=seasonOf(),my=sbSess&&sbSess.uid;
+  const mine=sbMe&&sbMe.season==S?sbMe:null;
+  M.innerHTML='<div class="sshd"><small>SAISON EN COURS</small><b>'+seasonName(S)+'</b><span>Les points de saison sont les ELO gagnés ou perdus ce mois-ci, contre le bot et en ligne. Tout le monde repart de 0 le 1er du mois. Fin dans '+seasonLeft()+' jour'+(seasonLeft()>1?'s':'')+'.</span>'+
+    '<div class="smy"><i>Toi : '+(mine?(mine.season_pts>0?'+':'')+mine.season_pts+' pts · '+mine.season_games+' partie'+(mine.season_games>1?'s':''):'pas encore de partie ce mois-ci')+'</i></div></div><div id="podium"></div>';
+  if(!navigator.onLine){L.innerHTML='<div class="wempty">📡 Hors ligne : la saison a besoin d’Internet.</div>';return}
+  L.innerHTML='<div class="wempty"><span class="wspin"></span>Chargement de la saison…</div>';
+  try{const [rows]=await Promise.all([seasonBoard(S,50),refreshBadges(true)]);if(seq!=seasonSeq)return;
+    const pr=sbBadge&&sbBadge.top;
+    if(pr&&pr.length){const order=[1,0,2].filter(i=>pr[i]);$('podium').innerHTML='<div class="podt">🏆 Podium de '+esc(seasonName(sbBadge.s))+'</div><div class="podium">'+order.map(i=>'<div class="pd p'+(i+1)+' pr" data-id="'+pr[i].id+'" style="animation-delay:'+(i*.08)+'s"><div class="m">'+MEDAL[i]+'</div><b>'+esc(pr[i].name)+'</b><small>'+(pr[i].pts>0?'+':'')+pr[i].pts+' pts</small></div>').join('')+'</div>'}
+    if(!rows.length){L.innerHTML='<div class="wempty">Personne n’a encore joué ce mois-ci. Lance une partie pour prendre la tête !</div>';return}
+    L.innerHTML=rows.map((r,i)=>'<div class="rrow pr'+(r.id==my?' me':'')+'" role="button" tabindex="0" data-id="'+r.id+'"><span class="n">'+(MEDAL[i]||i+1)+'</span><div class="nm">'+esc(r.name)+badgeOf(r.id)+(r.id==my?' (toi)':'')+'<small>'+r.games+' partie'+(r.games>1?'s':'')+' ce mois-ci · ELO '+r.elo+'</small></div><span class="e spts '+(r.pts>0?'up':r.pts<0?'dn':'')+'">'+(r.pts>0?'+':'')+r.pts+'</span></div>').join('')}
+  catch(e){if(seq!=seasonSeq)return;const nf=/404|PGRST202|Could not find/.test(String(e.message||'')+(sbErr||''));
+    L.innerHTML='<div class="wempty">'+(nf?'Les saisons ne sont pas encore activées sur le serveur.<br><small>Il faut lancer le script <b>supabase3.sql</b> dans Supabase.</small>':'Impossible de charger la saison pour l’instant.<br><small class="werr">'+esc(sbErr||'')+'</small>')+'</div>'}}
 async function buildWorld(){const seq=++worldSeq,L=$('rank-list'),M=$('rank-me');
   const meCard=(rk)=>{const p=sbMe;M.innerHTML='<div class="wme"><div class="wav">♔</div><div class="wnm"><label>Ton pseudo</label><input id="wname" maxlength="16" value="'+esc(players.w.name)+'"></div><div class="wst"><b>'+(p&&p.games?p.elo:'—')+'</b><span>'+(p&&p.games?(rk?'Rang '+rk:'ELO mondial'):'Pas encore classé')+'</span></div></div>'+(sbQ.length?'<p class="wnote">⏳ '+sbQ.length+' partie(s) en attente d’envoi.'+(sbErr?'<br><span class="werr">'+esc(sbErr)+'</span>':'')+'</p>':'')+(!(p&&p.games)?'<p class="wnote">Joue une partie contre le bot pour entrer au classement mondial. Ton ELO mondial démarre à 1200 et est calculé par le serveur.</p>':'');
     const i=$('wname');i.onchange=i.oninput=()=>{const v=i.value.slice(0,16).trim();if(!v)return;players.w.name=v;store.set('c3d-players',players);$('nm-w').value=v;sbName(v)}};
@@ -1755,12 +1795,13 @@ async function buildWorld(){const seq=++worldSeq,L=$('rank-list'),M=$('rank-me')
   if(sbQ.length&&!sbBusy&&Date.now()-sbLast>20000)sbFlush();
   if(!navigator.onLine){L.innerHTML='<div class="wempty">📡 Hors ligne : le classement mondial a besoin d’Internet.</div>';return}
   L.innerHTML='<div class="wempty"><span class="wspin"></span>Chargement du classement…</div>';
+  refreshBadges();
   try{const rows=await sbTop();if(seq!=worldSeq)return;if(!sbQ.length)sbErr='';const my=sbSess&&sbSess.uid;let rk=null;
     rows.forEach((r,i)=>{if(r.id==my)rk=i+1});if(!rk&&sbMe&&sbMe.games){try{rk=await sbRankOf(sbMe.elo)}catch(e){}}
     if(seq!=worldSeq)return;meCard(rk);
     if(!rows.length){L.innerHTML='<div class="wempty">Personne n’est encore classé. Sois le premier !</div>';return}
     const medal=['🥇','🥈','🥉'];
-    L.innerHTML=rows.map((r,i)=>'<div class="rrow pr'+(r.id==my?' me':'')+'" role="button" tabindex="0" data-id="'+r.id+'"><span class="n">'+(medal[i]||i+1)+'</span><div class="nm">'+esc(r.name)+(r.id==my?' (toi)':'')+'<small>'+r.games+' partie'+(r.games>1?'s':'')+' · '+r.wins+' victoire'+(r.wins>1?'s':'')+' · record '+r.best+'</small></div><span class="e">'+r.elo+'</span></div>').join('')}
+    L.innerHTML=rows.map((r,i)=>'<div class="rrow pr'+(r.id==my?' me':'')+'" role="button" tabindex="0" data-id="'+r.id+'"><span class="n">'+(medal[i]||i+1)+'</span><div class="nm">'+esc(r.name)+badgeOf(r.id)+(r.id==my?' (toi)':'')+'<small>'+r.games+' partie'+(r.games>1?'s':'')+' · '+r.wins+' victoire'+(r.wins>1?'s':'')+' · record '+r.best+'</small></div><span class="e">'+r.elo+'</span></div>').join('')}
   catch(e){if(seq!=worldSeq)return;L.innerHTML='<div class="wempty">Impossible de charger le classement pour l’instant.<br><small class="werr">'+esc(sbErr||'')+'</small><br><button class="wbtn" id="wretry" style="margin-top:12px">Réessayer</button></div>';$('wretry').onclick=buildWorld}}
 // carte « Classement » de l'accueil : ELO mondial (avec copie gardée pour le hors ligne)
 let wCache=store.get('c3d-wtop',null),wAt=0,wState='';
@@ -1785,9 +1826,10 @@ async function refreshWorld(force){if(!sbOn()||!navigator.onLine)return;if(!forc
 addEventListener('online',()=>refreshWorld(true));
 function rankRows(){const me=players.w,rows=[{n:me.name,e:me.elo,sub:me.g+' partie(s) jouée(s)',me:true},{n:'Bot · Fort',e:BOT[3].e,sub:'Niveau fixe'},{n:'Bot · Moyen',e:BOT[2].e,sub:'Niveau fixe'},{n:'Bot · Facile',e:BOT[1].e,sub:'Niveau fixe'}];rows.sort((a,b)=>b.e-a.e);return rows}
 function buildRank(){
-  const sg=$('rseg');sg.querySelector('[data-t=world]').style.display=sbOn()?'':'none';const tab=rankTab=='world'&&!sbOn()?'local':rankTab;
+  const sg=$('rseg');sg.querySelector('[data-t=world]').style.display=sbOn()?'':'none';sg.querySelector('[data-t=season]').style.display=sbOn()?'':'none';const tab=(rankTab=='world'||rankTab=='season')&&!sbOn()?'local':rankTab;
   sg.querySelectorAll('button').forEach(b=>{b.classList.toggle('on',b.dataset.t==tab);b.onclick=()=>{rankTab=b.dataset.t;store.set('c3d-rtab',rankTab);buildRank()}});
   if(tab=='world'){buildWorld();return}
+  if(tab=='season'){buildSeason();return}
   if(tab=='ach'){buildAch();return}
   $('rank-me').innerHTML='';const rows=rankRows();
   $('rank-list').innerHTML=rows.map((r,i)=>'<div class="rrow'+(r.me?' me':'')+'"><span class="n">'+(i+1)+'</span><div class="nm">'+r.n.replace(/</g,'&lt;')+(r.me?' (toi)':'')+'<small>'+r.sub+'</small></div><span class="e">'+r.e+'</span></div>').join('')}
