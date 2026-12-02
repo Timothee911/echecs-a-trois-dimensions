@@ -52,7 +52,7 @@ body[data-view=home] #home-view,body[data-view=train] #train-view,body[data-view
 #status b{white-space:nowrap}#status small{display:block;font-size:10.5px;letter-spacing:.14em;color:var(--mut);font-weight:700;text-transform:uppercase}#status b{font-size:19px;letter-spacing:-.01em}
 .mode{max-width:56%;overflow:hidden;text-overflow:ellipsis;margin-left:auto;font:600 11px ui-monospace,Menlo,monospace;letter-spacing:.06em;color:var(--mut);border:1px solid var(--line);border-radius:99px;padding:4px 10px;white-space:nowrap}
 #msg{margin-top:12px;min-height:38px;color:var(--acc2);font-weight:600;font-size:13.5px;line-height:1.4;background:var(--bg);border-radius:10px;padding:9px 12px}
-#msg:empty:before{content:"Clique une pièce, puis un point (ou un cercle rouge pour une prise). Glisse pour tourner le plateau.";color:var(--mut);font-weight:500}
+#msg:empty:before{content:"Clique une pièce, puis un point (ou une case aux coins rouges pour une prise). Glisse pour tourner le plateau.";color:var(--mut);font-weight:500}
 #tabs{display:flex;gap:2px;background:var(--bg);border-radius:12px;padding:4px;margin:14px 18px 0}
 .tab{flex:1;border:0;background:transparent;color:var(--mut);padding:8px 4px;border-radius:9px;font:600 12.5px inherit;cursor:pointer}
 .tab.on{background:var(--card);color:var(--ink);box-shadow:0 1px 4px #1b243016}
@@ -647,6 +647,16 @@ body.trn.tdone.tlast .acts #reset:after{content:"Terminer la série"}
 .pq .co{color:var(--sq-c,#7a5230)!important}.pq.d .co{color:var(--sq-c2,#f6e4c2)!important}
 .pq.mv:after{background:var(--sq-dot,#1b2430)!important}
 .c.l{background:var(--sq-l,#f6e4c2)}.c.d{background:var(--sq-d,#c98c4f)}
+/* Prise possible : coins rouges, case teintée, pièce qui rougeoie */
+#pk-g .pq.cp:after{inset:0;width:auto;height:auto;border:0;border-radius:0;z-index:1;opacity:1;
+  background:radial-gradient(circle at 50% 50%,rgba(224,38,58,.12) 0,rgba(224,38,58,.2) 57%,rgba(224,38,58,.8) 58%,rgba(178,20,40,.92) 100%);
+  animation:cpIn .32s cubic-bezier(.2,1.5,.4,1) both;animation-delay:var(--dl,0s)}
+#pk-g .pq.cp .pk{filter:drop-shadow(0 0 5px rgba(255,60,75,.85)) drop-shadow(0 2px 2px rgba(0,0,0,.25));animation:cpBob 1.5s ease-in-out infinite}
+#pk-g .pq.cp:hover:after{background:radial-gradient(circle at 50% 50%,rgba(224,38,58,.16) 57%,rgba(224,38,58,.9) 58%,rgba(178,20,40,.95) 100%)}
+#pk-g .pq.cp:hover .pk{transform:scale(.92)}
+@keyframes cpIn{from{opacity:0;transform:scale(1.25)}}
+@keyframes cpBob{50%{transform:translateY(-2px)}}
+@media (prefers-reduced-motion:reduce){#pk-g .pq.cp .pk{animation:none}}
 </style></head><body>
 <header id="nav">
   <a class="logo2" href="#/"><i><img src="favicon.svg" alt=""></i><span>Échecs 3D</span></a>
@@ -1066,7 +1076,7 @@ function buildRules(){const th=thumbs();
     RULES.map(([t,n,L,inf,pts,tip])=>'<article class="pc" id="pc-'+t+'"><header><div class="th">'+(th[t]?'<img alt="'+n+'" src="'+th[t]+'">':'<span>'+PG[t]+'</span>')+'</div><div><h4>'+n+(L?' <code>'+L+'</code>':' <code>sans lettre</code>')+'</h4><div class="tg"><i>'+inf.kind+'</i><i>'+inf.dir+'</i><i class="g">'+inf.n+' par camp</i><i class="g">valeur '+inf.v+'</i></div></div></header>'+
       '<ul class="rl">'+pts.map(p=>'<li>'+p+'</li>').join('')+'</ul>'+lvlGrids(t,inf.pos)+'<p class="pcap">Depuis <code>'+LV[inf.pos[2]]+FILES[inf.pos[0]]+(inf.pos[1]+1)+'</code>'+(t=='P'?' (pion blanc)':'')+'.</p><div class="tip">💡 '+tip+'</div></article>').join(''));
   const part=sec(5,'Déroulement d’une partie','<div class="rcards"><div><b>Échec</b><span>Le roi est attaqué. Il faut parer tout de suite : déplacer le roi, prendre l’attaquant ou s’interposer. Un coup qui laisse ton roi en échec est interdit.</span></div><div><b>Échec et mat</b><span>Le roi est en échec et aucun coup ne le sauve. Le joueur qui fait mat gagne.</span></div><div><b>Pat</b><span>Le joueur au trait n’est pas en échec mais n’a aucun coup possible : la partie est nulle.</span></div><div><b>Promotion</b><span>Un pion qui atteint la dernière rangée ou le dernier niveau adverse devient une dame.</span></div><div><b>Abandon</b><span>Tu peux abandonner à tout moment avec le bouton « Abandon » : l’adversaire gagne.</span></div><div><b>Pas de roque</b><span>Ni roque ni prise en passant dans cette version.</span></div></div>');
-  const ctl=sec(6,'Les commandes','<ul class="rl"><li><b>Jouer un coup</b> : clique (ou touche) une de tes pièces. Ses coups apparaissent : un <b>point</b> pour une case libre, un <b>cercle rouge</b> autour d’une pièce que tu peux prendre. Clique la case voulue.</li><li><b>Annuler la sélection</b> : reclique sur la même pièce.</li><li><b>Dernier coup</b> : ses cases de départ et d’arrivée sont en <b>jaune</b>, la pièce sélectionnée en <b>bleu</b>.</li><li><b>Tourner le plateau</b> : glisse avec la souris ou le doigt. <b>Zoom</b> : molette, ou deux doigts sur téléphone.</li><li><b>Boutons de vue</b> : tourner d’un quart de tour, vue de dessus, vue de côté, recentrer.</li><li><b>Annuler</b> reprend ton dernier coup (pas en ligne).</li></ul>');
+  const ctl=sec(6,'Les commandes','<ul class="rl"><li><b>Jouer un coup</b> : clique (ou touche) une de tes pièces. Ses coups apparaissent : un <b>point</b> pour une case libre, une <b>case aux coins rouges</b> autour d’une pièce que tu peux prendre. Clique la case voulue.</li><li><b>Annuler la sélection</b> : reclique sur la même pièce.</li><li><b>Dernier coup</b> : ses cases de départ et d’arrivée sont en <b>jaune</b>, la pièce sélectionnée en <b>bleu</b>.</li><li><b>Tourner le plateau</b> : glisse avec la souris ou le doigt. <b>Zoom</b> : molette, ou deux doigts sur téléphone.</li><li><b>Boutons de vue</b> : tourner d’un quart de tour, vue de dessus, vue de côté, recentrer.</li><li><b>Annuler</b> reprend ton dernier coup (pas en ligne).</li></ul>');
   const mod=sec(7,'Les modes de jeu','<div class="rcards"><div><b>Contre le bot</b><span>Trois niveaux : Facile (ELO 800), Moyen (1200) et Fort (1500). Tu joues les Blancs. Ton ELO évolue à chaque partie.</span></div><div><b>Avec un ami</b><span>« Inviter un ami » crée un code et un lien à envoyer. Celui qui invite joue les Blancs.</span></div><div><b>Local à deux</b><span>Deux joueurs sur le même écran, chacun son tour.</span></div><div><b>Puzzle du jour</b><span>Un nouveau mat en un coup chaque jour. Trouve-le du premier coup pour allonger ta série.</span></div></div>');
   const html='<button class="hbtn tutob rtb" id="r-tuto">🎓 Apprendre en jouant : le tutoriel interactif</button>'+toc+but.replace('<section class="rs">','<section class="rs" id="r-but">')+plat.replace('<section class="rs">','<section class="rs" id="r-plat">')+dep.replace('<section class="rs">','<section class="rs" id="r-dep">')+pcs.replace('<section class="rs">','<section class="rs" id="r-pcs">')+part.replace('<section class="rs">','<section class="rs" id="r-part">')+ctl.replace('<section class="rs">','<section class="rs" id="r-ctl">')+mod.replace('<section class="rs">','<section class="rs" id="r-mod">');
   $('rules').innerHTML='';$('rules-page').innerHTML=html;$('r-tuto').onclick=()=>startTuto();
@@ -1173,7 +1183,7 @@ function init(){
   puzzleMode=false;puzHome=false;puzBig=false;document.body.classList.remove('pzbig');document.body.classList.remove('puz');$('endc').classList.remove('on');
   ST=newState();turn='w';sel=null;legal=[];selB=null;slots=[];over=false;hist=[];clearTimeout(botT);thinking=false;eloDone=false;deltas={w:null,b:null};
   hintMv=null;puzBusy=false;archived=false;gameStart=Date.now();sync();ui();renderHist();saveGame()}
-const RING_G=new THREE.TorusGeometry(.43,.05,10,40),RING_M=new THREE.MeshBasicMaterial({color:0xe02b3a,depthTest:false,transparent:true}),DOT_G=new THREE.CylinderGeometry(.14,.14,.03,24),DOT_M=new THREE.MeshBasicMaterial({color:0x2b2b30,transparent:true,opacity:.55,depthTest:false});
+const RING_G=new THREE.TorusGeometry(.40,.03,8,48),RING_M=new THREE.MeshBasicMaterial({color:0xe02b3a,depthTest:false,transparent:true,opacity:.95}),CAPD_G=new THREE.CircleGeometry(.44,40),CAPD_M=new THREE.MeshBasicMaterial({color:0xff3a4a,depthTest:false,transparent:true,opacity:.22}),CAPB_G=[0,1,2,3].map(k=>new THREE.RingGeometry(.47,.54,16,1,k*Math.PI/2+Math.PI/8,Math.PI/4)),CAPB_M=new THREE.MeshBasicMaterial({color:0xff7a6b,depthTest:false,transparent:true,opacity:.95,side:THREE.DoubleSide}),DOT_G=new THREE.CylinderGeometry(.14,.14,.03,24),DOT_M=new THREE.MeshBasicMaterial({color:0x2b2b30,transparent:true,opacity:.55,depthTest:false});
 const ghostGroup=new THREE.Group();scene.add(ghostGroup);const ghostMeshes=[];
 function paint(noFollow){
   if(!noFollow){const sk=sel?sel.join():'';if(sel&&sk!==pkPrevSel&&sel[2]!==pkL)pkSet(sel[2],true);pkPrevSel=sk}
@@ -1197,8 +1207,9 @@ function paint(noFollow){
     m.material.color.setHex(c);m.material.emissive.setHex(c);m.material.emissiveIntensity=em;m.material.opacity=op}
   chkMesh=chkNew;
   for(const t of legal){const cap=ST.m.get(key(t[0],t[1],t[2])),p=wp(t[0],t[1],t[2]);
-    if(cap){const r=new THREE.Mesh(RING_G,RING_M);
-      r.rotation.x=-Math.PI/2;r.position.set(p.x,p.y+.05,p.z);r.renderOrder=5;r.userData.gh='r';ghostGroup.add(r)}
+    if(cap){const r=new THREE.Group();
+      for(const [g,m] of [[CAPD_G,CAPD_M],[RING_G,RING_M],...CAPB_G.map(g=>[g,CAPB_M])]){const o=new THREE.Mesh(g,m);o.renderOrder=5;r.add(o)}
+      r.rotation.x=-Math.PI/2;r.position.set(p.x,p.y+.05,p.z);r.userData.gh='r';ghostGroup.add(r)}
     else{const d=new THREE.Mesh(DOT_G,DOT_M);
       d.position.set(p.x,p.y+.05,p.z);d.renderOrder=5;d.userData.gh='d';ghostGroup.add(d)}}
   {const gk=(sel||'')+'|'+legal.length;if(gk!==ghostKey){ghostKey=gk;ghostT0=performance.now()}}
@@ -1346,7 +1357,7 @@ function commit(m,remote){buzz(cap0(m)?[14,40,14]:12);
 function play(x,y,z){if(tutoMode){tutoPlay(x,y,z);return}if(rpMode||puzBusy)return;const p=ST.m.get(key(x,y,z));if(!(hintMv&&sel&&x==hintMv.t[0]&&y==hintMv.t[1]&&z==hintMv.t[2]))hintMv=null;
   if(sel&&legal.find(t=>t[0]==x&&t[1]==y&&t[2]==z)){commit({k:'p',f:sel,t:[x,y,z]});return}
   if(p&&p.s==turn&&sel&&sel[0]==x&&sel[1]==y&&sel[2]==z){sel=null;legal=[];ui('');paint();return}
-  if(p&&p.s==turn){sel=[x,y,z];selB=null;slots=[];legal=legalAll(ST,turn).filter(m=>m.k=='p'&&m.f[0]==x&&m.f[1]==y&&m.f[2]==z).map(m=>m.t);ui(LN[p.t]+' '+sq(sel)+' : '+(legal.length?legal.length+' coup(s) · point = se déplacer, cercle rouge = prendre':'aucun coup possible'))}
+  if(p&&p.s==turn){sel=[x,y,z];selB=null;slots=[];legal=legalAll(ST,turn).filter(m=>m.k=='p'&&m.f[0]==x&&m.f[1]==y&&m.f[2]==z).map(m=>m.t);ui(LN[p.t]+' '+sq(sel)+' : '+(legal.length?legal.length+' coup(s) · point = se déplacer, coins rouges = prendre':'aucun coup possible'))}
   else{sel=null;legal=[];selB=null;slots=[]}
   paint()}
 // ---------- bot ----------
