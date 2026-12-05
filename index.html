@@ -662,6 +662,11 @@ body.trn.tdone.tlast .acts #reset:after{content:"Terminer la série"}
 #acct{display:flex;align-items:center;min-width:0}
 #acct>*{position:static!important;inset:auto!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;transform:none!important;margin:0!important;z-index:auto!important}
 .pfs .achgrid{margin-bottom:6px}
+
+/* grille 2D retirée sur téléphone : plateau 3D en grand */
+@media(max-width:640px){#pick,body.tuto #pick,body.pzbig #pick{display:none!important}
+ #mstrip{display:flex!important}body.tuto #mstrip,body.rp #mstrip{display:none!important}
+ #stage{flex:1 1 auto!important;min-height:0}#side{flex:0 0 auto!important}}
 </style></head><body>
 <header id="nav">
   <a class="logo2" href="#/"><i><img src="favicon.svg" alt=""></i><span>Échecs 3D</span></a>
@@ -767,6 +772,7 @@ scene.add(new THREE.HemisphereLight(0xffffff,0x9aa9b8,1.25));
 const dl=new THREE.DirectionalLight(0xffffff,1.3);dl.position.set(6,12,8);scene.add(dl);
 // orbit
 const MQP=matchMedia('(max-width:640px)');
+const PICK=false;// grille 2D du téléphone désactivée : la vue 3D montre tous les niveaux
 let az=0.6,el=0.5,dist=24,zoomed=false,tw=null;const target=new THREE.Vector3(0,2*GAP,0);
 function updCam(){cam.position.set(target.x+dist*Math.cos(el)*Math.sin(az),target.y+dist*Math.sin(el),target.z+dist*Math.cos(el)*Math.cos(az));cam.lookAt(target);}
 updCam();
@@ -785,7 +791,7 @@ let heroMode=false;
 function fit(){const host=ren.domElement.parentElement||stage;const w=host.clientWidth||innerWidth,h=host.clientHeight||innerHeight;cam.aspect=w/h;cam.updateProjectionMatrix();ren.setSize(w,h);
   if(heroMode){dist=21;el=.4;updCam();return}
   if(!zoomed&&!location.search.includes('galerie')){dist=homeDist();updCam()}}
-function homeDist(){return MQP.matches&&document.body.dataset.view=='play'?Math.max(12.5,9/Math.min(cam.aspect,1.6)*1.1):Math.max(25,17/Math.min(cam.aspect,1.6)*1.1)}
+function homeDist(){return PICK&&MQP.matches&&document.body.dataset.view=='play'?Math.max(12.5,9/Math.min(cam.aspect,1.6)*1.1):Math.max(25,17/Math.min(cam.aspect,1.6)*1.1)}
 addEventListener('resize',fit);fit();
 // second rendu (accueil) : même scène vue par une caméra qui tourne
 const scene2=new THREE.Scene();scene2.add(new THREE.HemisphereLight(0xffffff,0x9aa9b8,1.25));{const l=new THREE.DirectionalLight(0xffffff,1.3);l.position.set(6,12,8);scene2.add(l)}
@@ -820,7 +826,8 @@ const ivMat=chrome(0xffffff,180);
 const nkMat=chrome(0x3a404a,120);
 function mkBoard(z){
   const Y=z*GAP;
-  // plus de socle sous les niveaux : seules les cases flottent
+  const fr=new THREE.Mesh(new THREE.ExtrudeGeometry(rrShape(5*S+.4,5*S+.4,.1),{depth:.05,bevelEnabled:true,bevelSize:.025,bevelThickness:.025,bevelSegments:2}),frameMat);
+  fr.rotation.x=-Math.PI/2;fr.position.set(0,Y-.13,0);boardGroup.add(fr);
   for(let x=0;x<5;x++)for(let y=0;y<5;y++){const base=(x+y+z)%2?LIGHT:DARK;
     const m=new THREE.Mesh(new THREE.BoxGeometry(S*.97,.07,S*.97),new THREE.MeshStandardMaterial({color:base,roughness:.45,metalness:.03,emissive:base,emissiveIntensity:.12,transparent:true,opacity:.88}));
     m.position.copy(wp(x,y,z));m.position.y-=.02;m.userData={x,y,z,base,bd:null};boardGroup.add(m);cellMeshes.push(m)}
@@ -1220,7 +1227,7 @@ function paint(noFollow){
 // ---------- sélecteur 2D (téléphone) ----------
 const PKG={K:'♚',Q:'♛',R:'♜',B:'♝',N:'♞',P:'♟',U:'✦'};
 let pkL=0,pkLand=null,pkPrevSel=null;
-const pickOn=()=>MQP.matches&&document.body.dataset.view=='play';
+const pickOn=()=>PICK&&MQP.matches&&document.body.dataset.view=='play';
 function canAct(){return !(over||thinking||(botOn()&&turn=='b'&&!puzzleMode)||(net&&!puzzleMode&&turn!=net.me))}
 function pkSet(z,anim){if(z===pkL&&!anim)return;const up=z>pkL;pkL=z;const g=$('pk-g');if(g){g.style.setProperty('--sy',up?'-10px':'10px');g.classList.remove('sw');void g.offsetWidth;g.classList.add('sw')}renderPick();if(pickOn())paint(true)}
 function renderPick(){const g=$('pk-g'),lv=$('pk-lv');if(!g||!ST)return;
