@@ -820,8 +820,7 @@ const ivMat=chrome(0xffffff,180);
 const nkMat=chrome(0x3a404a,120);
 function mkBoard(z){
   const Y=z*GAP;
-  const fr=new THREE.Mesh(new THREE.ExtrudeGeometry(rrShape(5*S+.4,5*S+.4,.1),{depth:.05,bevelEnabled:true,bevelSize:.025,bevelThickness:.025,bevelSegments:2}),frameMat);
-  fr.rotation.x=-Math.PI/2;fr.position.set(0,Y-.13,0);boardGroup.add(fr);
+  // plus de socle sous les niveaux : seules les cases flottent
   for(let x=0;x<5;x++)for(let y=0;y<5;y++){const base=(x+y+z)%2?LIGHT:DARK;
     const m=new THREE.Mesh(new THREE.BoxGeometry(S*.97,.07,S*.97),new THREE.MeshStandardMaterial({color:base,roughness:.45,metalness:.03,emissive:base,emissiveIntensity:.12,transparent:true,opacity:.88}));
     m.position.copy(wp(x,y,z));m.position.y-=.02;m.userData={x,y,z,base,bd:null};boardGroup.add(m);cellMeshes.push(m)}
