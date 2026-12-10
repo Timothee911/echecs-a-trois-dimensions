@@ -667,8 +667,51 @@ body.trn.tdone.tlast .acts #reset:after{content:"Terminer la série"}
 @media(max-width:640px){#pick,body.tuto #pick,body.pzbig #pick{display:none!important}
  #mstrip{display:flex!important}body.tuto #mstrip,body.rp #mstrip{display:none!important}
  #stage{flex:1 1 auto!important;min-height:0}#side{flex:0 0 auto!important}}
+
+/* ---- téléphone : écran de jeu façon chess.com ---- */
+#menu-btn,#drawer,#lvlb{display:none}
+#drawer{position:fixed;inset:0;z-index:70;background:#0008;opacity:0;transition:opacity .25s;pointer-events:none}
+#drawer.on{opacity:1;pointer-events:auto}
+#drawer .dpan{position:absolute;left:0;top:0;bottom:0;width:min(300px,82vw);background:var(--card);border-right:1px solid var(--line);padding:calc(14px + env(safe-area-inset-top)) 12px 20px;display:flex;flex-direction:column;gap:4px;transform:translateX(-100%);transition:transform .3s cubic-bezier(.2,.9,.3,1);box-shadow:20px 0 50px #0005}
+#drawer.on .dpan{transform:none}
+.dhd{display:flex;align-items:center;gap:10px;padding:4px 6px 14px;border-bottom:1px solid var(--line);margin-bottom:8px}.dhd img{width:30px;height:30px}.dhd b{flex:1;font-size:18px}
+#dr-x{border:0;background:var(--bg);color:var(--ink);width:36px;height:36px;border-radius:10px;font-size:22px;cursor:pointer}
+#drawer a{display:flex;align-items:center;gap:14px;padding:13px 12px;border-radius:12px;color:var(--ink);text-decoration:none;font-weight:600;font-size:16px}
+#drawer a i{font-style:normal;font-size:20px;width:26px;text-align:center}
+#drawer a.on{background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acc2)}
+#drawer a.dplay{display:none}body.hasgame #drawer a.dplay{display:flex}
+@media(max-width:640px){
+ #tabbar{display:none!important}
+ #menu-btn{display:grid;margin-right:4px;flex:none}#drawer{display:block}
+ #nav .logo2{margin-right:auto}
+ body{padding-bottom:0}
+ /* barres des joueurs : bot en haut, toi en bas, sur toute la largeur */
+ .pbar.top,.pbar.bot,#stage.flip .pbar.top,#stage.flip .pbar.bot{left:0!important;right:0!important;width:auto!important;max-width:none!important;border-radius:0!important;box-shadow:none!important;border:0!important;padding:8px 12px!important;background:var(--card)!important;backdrop-filter:none!important;transform:none!important}
+ .pbar.top,#stage.flip .pbar.bot{top:0!important;bottom:auto!important;border-bottom:1px solid var(--line)!important}
+ .pbar.bot,#stage.flip .pbar.top{bottom:0!important;top:auto!important;border-top:1px solid var(--line)!important}
+ .pbar .psub{display:flex!important;min-height:14px}.pbar .av{width:40px;height:40px;font-size:24px;border-radius:8px}
+ .pbar .pname{font-size:15px;font-weight:700}.pbar .elo{margin-left:auto}.pbar .elo b{font-size:15px}
+ .pbar.act{box-shadow:inset 4px 0 0 var(--acc)!important}
+ #pc-b{cursor:pointer}
+ #vtools{top:64px!important;bottom:auto!important;right:8px!important}
+ /* statut et mode : remplacés par les barres (sauf tutoriel/entraînement) */
+ body:not(.tuto):not(.rp) #status,body:not(.tuto):not(.rp) #mstrip{display:none!important}
+ body:not(.tuto) .sh{padding:0 12px!important}
+ body:not(.tuto) #msg{margin:8px 0 0!important}body:not(.tuto) #msg:empty{display:none!important}
+ body:not(.tuto) #msg:empty:before{content:none}
+ /* gros boutons d'action */
+ body:not(.tuto):not(.rp):not(.pzbig) .acts{grid-template-columns:repeat(3,1fr)!important;gap:10px;padding:10px 12px calc(10px + env(safe-area-inset-bottom))!important;border-top:0}
+ body:not(.tuto):not(.rp):not(.pzbig) .acts #resign{order:1}body:not(.tuto):not(.rp):not(.pzbig) .acts #undo{order:2}body:not(.tuto):not(.rp):not(.pzbig) .acts #hint{order:3}
+ body:not(.tuto):not(.rp):not(.pzbig) .acts #undo,body:not(.tuto):not(.rp):not(.pzbig) .acts #hint,body:not(.tuto):not(.rp):not(.pzbig) .acts #resign{min-height:64px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:var(--bg);border:1px solid var(--line);color:var(--ink);font-size:11.5px!important;font-weight:600}
+ body:not(.tuto):not(.rp):not(.pzbig) .acts .bi{font-size:24px;line-height:1}body:not(.tuto):not(.rp):not(.pzbig) .acts #resign .bi{color:#e0453a}
+ body:not(.tuto):not(.rp):not(.pzbig) .acts #reset,body:not(.tuto):not(.rp):not(.pzbig) .acts #lvlb{order:4;min-height:42px;font-size:13px!important;border-radius:12px}
+ body:not(.tuto):not(.rp):not(.pzbig) .acts #reset{grid-column:1 / span 2}body:not(.tuto):not(.rp):not(.pzbig) .acts #reset:after{content:none!important}
+ body:not(.tuto):not(.rp):not(.pzbig) .acts #lvlb{display:block;background:var(--bg);border:1px solid var(--line);color:var(--ink)}
+ body.net .acts #lvlb{visibility:hidden}
+}
 </style></head><body>
 <header id="nav">
+  <button class="ibtn" id="menu-btn" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
   <a class="logo2" href="#/"><i><img src="favicon.svg" alt=""></i><span>Échecs 3D</span></a>
   <a class="lk" data-v="home" href="#/">Accueil</a><a class="lk" data-v="train" href="#/entrainement">Entraînement</a><a class="lk" data-v="rank" href="#/classement">Classement</a><a class="lk" data-v="prof" href="#/profil">Profil</a><a class="lk" data-v="rules" href="#/regles">Règles</a>
   <span class="sp"></span>
@@ -735,7 +778,7 @@ body.trn.tdone.tlast .acts #reset:after{content:"Terminer la série"}
     <div id="rules" hidden></div><div hidden><button id="swap"></button><a id="elo-reset" href="#"></a><select id="opp" hidden><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="0">0</option></select></div>
   </div>
   <div id="tlist"></div>
-  <div class="acts"><button class="btn" id="undo">↶ Annuler</button><button class="btn hintb" id="hint">💡 Indice</button><button class="btn dng" id="resign">⚑ Abandon</button><button class="btn pri" id="reset">Nouvelle partie</button></div>
+  <div class="acts"><button class="btn" id="undo"><span class="bi">↶</span><span class="bl"> Annuler</span></button><button class="btn hintb" id="hint"><span class="bi">💡</span><span class="bl"> Indice</span></button><button class="btn dng" id="resign"><span class="bi">⚑</span><span class="bl"> Abandon</span></button><button class="btn pri" id="reset">Nouvelle partie</button><button class="btn" id="lvlb" type="button"></button></div>
 </aside></div></div>
 <nav id="tabbar">
   <a data-v="home" href="#/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Accueil</a>
@@ -743,6 +786,8 @@ body.trn.tdone.tlast .acts #reset:after{content:"Terminer la série"}
   <a data-v="rank" href="#/classement"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 20V11M12 20V5M18 20v-6"/></svg>Classement</a>
   <a data-v="prof" href="#/profil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>Profil</a>
 </nav>
+<div id="drawer" aria-hidden="true"><nav class="dpan" aria-label="Menu"><div class="dhd"><img src="favicon.svg" alt=""><b>Échecs 3D</b><button id="dr-x" aria-label="Fermer">×</button></div>
+<a data-v="home" href="#/"><i>🏠</i>Accueil</a><a data-v="play" href="#/jouer" class="dplay"><i>♟️</i>Partie en cours</a><a data-v="train" href="#/entrainement"><i>🎯</i>Entraînement</a><a data-v="rank" href="#/classement"><i>📊</i>Classement</a><a data-v="prof" href="#/profil"><i>👤</i>Profil</a><a data-v="rules" href="#/regles"><i>📖</i>Règles</a></nav></div>
 <div id="invt" role="alertdialog" aria-live="assertive"></div>
 <div id="profm"><div class="pbox" role="dialog" aria-label="Profil du joueur"><button id="prof-x" aria-label="Fermer">×</button><div id="prof-body"></div></div></div>
 <div id="netm"><div class="nbox">
@@ -985,12 +1030,12 @@ let eloDone=false,deltas={w:null,b:null};
 const $=id=>document.getElementById(id);
 const pname=sd=>net?(sd==net.me?players.w.name:(net.opp&&net.opp.name)||'Ton ami'):sd=='b'&&botOn()?'Bot · '+BOT[botLvl].n:players[sd].name;
 function renderPlayers(){for(const sd of['w','b']){
-  const isBot=sd=='b'&&botOn();const pl=net?{name:pname(sd),elo:sd==net.me?(sbMe&&sbMe.games?sbMe.elo:'—'):(net.opp&&net.opp.elo!=null?net.opp.elo:'—')}:isBot?{name:'Bot · '+BOT[botLvl].n,elo:BOT[botLvl].e}:players[sd];$('nm-'+sd).disabled=isBot||!!net;if($('nm-'+sd)!==document.activeElement)$('nm-'+sd).value=pl.name;
+  const isBot=sd=='b'&&botOn();let wm=null;try{wm=sbMe&&sbMe.games?sbMe:null}catch(e){}const guest=sd=='w'&&botOn()&&!net&&!wm&&/^Joueur 1$/.test(players.w.name);const pl=guest?{name:'Invité',elo:players.w.elo}:sd=='w'&&botOn()&&!net&&wm?{name:players.w.name,elo:wm.elo}:net?{name:pname(sd),elo:sd==net.me?(sbMe&&sbMe.games?sbMe.elo:'—'):(net.opp&&net.opp.elo!=null?net.opp.elo:'—')}:isBot?{name:'Bot · '+BOT[botLvl].n,elo:BOT[botLvl].e}:players[sd];$('nm-'+sd).disabled=isBot||!!net;if($('nm-'+sd)!==document.activeElement)$('nm-'+sd).value=pl.name;
   $('el-'+sd).textContent=pl.elo;
   const d=$('dl-'+sd),v=deltas[sd];
   if(v===null){d.className='delta';d.textContent=''}else{d.className='delta '+(v>0?'up':v<0?'dn':'eq');d.textContent=(v>0?'+':v<0?'−':'±')+Math.abs(v)}
-  $('pc-'+sd).classList.toggle('act',turn==sd&&!over)}$('stage').classList.toggle('flip',!!net&&net.me=='b');renderCaps()}
-for(const sd of['w','b'])$('nm-'+sd).addEventListener('input',e=>{if(net||(sd=='b'&&botOn()))return;players[sd].name=e.target.value.slice(0,16)||('Joueur '+(sd=='w'?1:2));store.set('c3d-players',players);if(sd=='w')sbName(players.w.name)});
+  $('pc-'+sd).classList.toggle('act',turn==sd&&!over)}$('stage').classList.toggle('flip',!!net&&net.me=='b');renderCaps();if(typeof lvlLabel=='function')lvlLabel()}
+for(const sd of['w','b'])$('nm-'+sd).addEventListener('input',e=>{if(net||(sd=='b'&&botOn()))return;if(sd=='w'&&e.target.value=='Invité')return;players[sd].name=e.target.value.slice(0,16)||('Joueur '+(sd=='w'?1:2));store.set('c3d-players',players);if(sd=='w')sbName(players.w.name)});
 function finish(res){ // res : 'w' | 'b' | 'd'
   if(eloDone)return;eloDone=true;if(net){renderPlayers();return}
   const K=32,rw=players.w.elo,rb=botOn()?BOT[botLvl].e:players.b.elo,ew=1/(1+Math.pow(10,(rb-rw)/400));
@@ -2070,7 +2115,7 @@ function setView(v,quiet){
     if(v=='rank')buildRank();if(v=='train')buildTrain();if(v=='prof')buildProf()}
   fit();if(typeof paint==='function'&&typeof ST!=='undefined'&&ST)paint();
   if(v=='play'&&netQ.length){const q=netQ;netQ=[];q.forEach(onNet)}
-  if(!quiet){const h=v=='home'?'#/':v=='play'?'#/jouer':v=='rules'?'#/regles':'#/classement';if(location.hash!==h)history.replaceState(null,'',h)}}
+  if(!quiet){const h=v=='home'?'#/':v=='play'?'#/jouer':v=='rules'?'#/regles':v=='train'?'#/entrainement':v=='prof'?'#/profil':'#/classement';if(location.hash!==h)history.replaceState(null,'',h)}}
 function route(){const h=location.hash;{const mt=h.match(/^#\/entrainement\/(\w+)\/(\d+)$/);if(mt){startTrain(mt[1],+mt[2]-1);return}if(h.startsWith('#/entrainement')){if(tutoMode)endTuto();setView('train',true);return}if(h.startsWith('#/profil')){if(tutoMode)endTuto();setView('prof',true);return}}if(h.startsWith('#/puzzle')){goPuzzle();return}if(h.startsWith('#/tutoriel')){startTuto();return}
   {const mj=h.match(/^#\/joueur\/([0-9a-fA-F-]{36})$/);if(mj){setView('rank',true);rankTab='world';buildRank();openProfile(mj[1]);return}}
   if(h.startsWith('#/revoir/')){const g=rpFromCode(h.slice(9));if(g){setView('home',true);startReplay(g)}else{toast('Lien de partie invalide.');setView('home',true)}return}const j=h.match(/^#\/ami\/([A-Za-z0-9]{6})/);if(j){setView('home',true);history.replaceState(null,'','#/');netOpen();netJoin(j[1].toUpperCase());return}
@@ -2094,6 +2139,16 @@ function startMode(lvl){netAbortAll();const want=lvl===undefined?(botOn()?botLvl
   function grab(){for(const el of [...document.body.children]){let t=null;if(isBadge(el))t=el;else if(!mine.has(el.id))for(const c of el.children||[])if(isBadge(c)){t=c;break}
     if(t){t.dataset.acct='1';slot.appendChild(t);slot.classList.add('has')}}}
   new MutationObserver(grab).observe(document.body,{childList:true});[0,600,2000,5000].forEach(d=>setTimeout(grab,d))})();
+
+// ---------- menu ☰ (téléphone) ----------
+function drawer(on){const d=$('drawer');d.classList.toggle('on',on);d.setAttribute('aria-hidden',on?'false':'true');$('menu-btn').setAttribute('aria-expanded',on?'true':'false')}
+$('menu-btn').onclick=()=>{document.querySelectorAll('#drawer a').forEach(a=>a.classList.toggle('on',a.dataset.v==document.body.dataset.view));document.body.classList.toggle('hasgame',!!(saved&&saved.hist&&saved.hist.length)||!!net);drawer(true)};
+$('dr-x').onclick=()=>drawer(false);$('drawer').onclick=e=>{if(e.target==$('drawer'))drawer(false)};
+document.querySelectorAll('#drawer a').forEach(a=>a.onclick=e=>{e.preventDefault();drawer(false);if(a.dataset.v=='play'){startMode()}else{const h=a.getAttribute('href');if(location.hash==h||(h=='#/'&&!location.hash))setView(a.dataset.v,true);else location.hash=h}});
+// niveau du bot : bouton sous les actions et touche sur la barre du bot
+function lvlLabel(){const b=$('lvlb');if(!b)return;b.textContent=botOn()?'🤖 Niveau : '+BOT[botLvl].n+' ▾':'👥 À deux ▾';document.body.classList.toggle('net',!!net)}
+$('lvlb').onclick=()=>{if(net)return;$('mode').onclick()};
+$('pc-b').addEventListener('click',e=>{if(!MQP.matches||net||!botOn()||e.target.closest('input'))return;$('mode').onclick()});
 $('h-bot').onclick=()=>startMode(botOn()?botLvl:2);
 $('h-two').onclick=()=>startMode(0);
 $('h-rules').onclick=()=>setView('rules');
@@ -2142,7 +2197,7 @@ $('h-net').onclick=netOpen;$('o-net').onclick=()=>{netOpen()};
 $('net-new').onclick=netCreate;$('net-join').onclick=()=>netJoin($('net-code').value);
 $('net-code').addEventListener('keydown',e=>{if(e.key=='Enter')netJoin($('net-code').value)});
 $('net-back').onclick=()=>{clearTimeout(netT);if(!net&&netPeer){try{netPeer.destroy()}catch(e){}netPeer=null}nm.classList.remove('on');$('net-copy').style.display=''};
-setTheme(store.get('c3d-theme','light'));
+if(!store.get('c3d-thv2',0)){store.set('c3d-thv2',1);store.set('c3d-theme','dark')}setTheme(store.get('c3d-theme','dark'));
 if(location.search.includes('galerie')){setView('play',true)}else route();
 (function loop(){requestAnimationFrame(loop);if(!RM.matches&&(document.body.dataset.view=='play'||puzHome))liveFx(performance.now());{const ty=pickOn()&&typeof pkL=='number'?YZ(pkL)+.2:2*GAP;if(Math.abs(ty-target.y)>.002){target.y+=(ty-target.y)*.12;if(!tw)updCam()}}if(anims.length)stepAnims(performance.now());if(tw){const k=.16;az+=(tw.a-az)*k;el+=(tw.e-el)*k;dist+=(tw.d-dist)*k;if(Math.abs(tw.a-az)+Math.abs(tw.e-el)+Math.abs(tw.d-dist)<.003){az=tw.a;el=tw.e;dist=tw.d;tw=null}updCam()}if(heroMode&&!document.hidden){az2+=.0035;updCam2();ren2.render(scene2,cam2)}if(!document.hidden&&(document.body.dataset.view=='play'||puzHome))ren.render(scene,cam)})();
 </script></body></html>
