@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr"><head>
-<script src="https://timothee911.github.io/Tim-dev/tim-account.js?v=3" data-game="echecs-a-trois-dimensions" data-prefix="c3d-" data-exclude="c3d-sb,c3d-sbq,c3d-sbme,c3d-wtop" data-pos="bl"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script src="https://timothee911.github.io/Vortex-Games/tim-account.js?v=3" data-game="echecs-a-trois-dimensions" data-prefix="c3d-" data-exclude="c3d-sb,c3d-sbq,c3d-sbme,c3d-wtop" data-pos="bl"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Échecs 3D">
 <title>Échecs à trois dimensions</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#f3f6fa" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0f1311" media="(prefers-color-scheme: dark)">
@@ -658,7 +658,7 @@ body.trn.tdone.tlast .acts #reset:after{content:"Terminer la série"}
 @keyframes cpBob{50%{transform:translateY(-2px)}}
 @media (prefers-reduced-motion:reduce){#pk-g .pq.cp .pk{animation:none}}
 
-/* ---- emplacement du compte (badge Tim-dev) en haut à droite ---- */
+/* ---- emplacement du compte (badge Vortex Games) en haut à droite ---- */
 #acct{display:flex;align-items:center;min-width:0}
 #acct>*{position:static!important;inset:auto!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;transform:none!important;margin:0!important;z-index:auto!important}
 .pfs .achgrid{margin-bottom:6px}
@@ -2144,7 +2144,7 @@ function startMode(lvl){netAbortAll();const want=lvl===undefined?(botOn()?botLvl
   if(saved&&!net&&saved.hist.length&&((want==0)==(botLvl==0))&&(want==0||want==botLvl)){setView('play');return}
   saved=null;if(!botLvl&&lvl===undefined)lvl=2;const v=lvl===undefined?(botOn()?botLvl:2):lvl;botLvl=v;store.set('c3d-bot',botLvl);$('opp').value=String(botLvl);init();paint();applyMode();setView('play')}
 
-// badge du compte (script Tim-dev) : on le range en haut à droite, à la place de l'ancien bouton « Jouer »
+// badge du compte (script Vortex Games) : on le range en haut à droite, à la place de l'ancien bouton « Jouer »
 (function(){const slot=$('acct');if(!slot)return;const mine=new Set(['nav','views','tabbar','profm','netm','invt','offt','achT']);
   const isBadge=el=>{if(!(el instanceof HTMLElement)||mine.has(el.id)||/^(SCRIPT|STYLE|LINK|NOSCRIPT)$/.test(el.tagName)||el.dataset.acct)return false;
     const cs=getComputedStyle(el);if(cs.position!='fixed')return false;const r=el.getBoundingClientRect();
