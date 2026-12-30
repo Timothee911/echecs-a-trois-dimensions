@@ -1,7 +1,7 @@
 // Échecs à trois dimensions : fonctionnement hors ligne.
 // La page est d'abord demandée au réseau (pour recevoir les mises à jour),
 // et la copie en cache sert quand il n'y a pas de connexion.
-const CACHE='echecs3d-v1';
+const CACHE='echecs3d-v2';
 const FILES=['./','./index.html','./three.module.js','./peerjs.min.js','./favicon.svg','./apple-touch-icon.png','./icon-192.png','./icon-512.png','./icon-512-maskable.png','./manifest.webmanifest'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE&&k.startsWith('echecs3d-')).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
