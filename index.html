@@ -658,7 +658,7 @@ body.trn.tdone.tlast .acts #reset:after{content:"Terminer la série"}
 @keyframes cpBob{50%{transform:translateY(-2px)}}
 @media (prefers-reduced-motion:reduce){#pk-g .pq.cp .pk{animation:none}}
 
-/* ---- emplacement du compte (badge Vortex Games) en haut à droite ---- */
+/* ---- emplacement du compte (badge Chenzen Games) en haut à droite ---- */
 #acct{display:flex;align-items:center;min-width:0}
 #acct>*{position:static!important;inset:auto!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;transform:none!important;margin:0!important;z-index:auto!important}
 .pfs .achgrid{margin-bottom:6px}
@@ -2144,7 +2144,7 @@ function startMode(lvl){netAbortAll();const want=lvl===undefined?(botOn()?botLvl
   if(saved&&!net&&saved.hist.length&&((want==0)==(botLvl==0))&&(want==0||want==botLvl)){setView('play');return}
   saved=null;if(!botLvl&&lvl===undefined)lvl=2;const v=lvl===undefined?(botOn()?botLvl:2):lvl;botLvl=v;store.set('c3d-bot',botLvl);$('opp').value=String(botLvl);init();paint();applyMode();setView('play')}
 
-// badge du compte (script Vortex Games) : on le range en haut à droite, à la place de l'ancien bouton « Jouer »
+// badge du compte (script Chenzen Games) : on le range en haut à droite, à la place de l'ancien bouton « Jouer »
 (function(){const slot=$('acct');if(!slot)return;const mine=new Set(['nav','views','tabbar','profm','netm','invt','offt','achT']);
   const isBadge=el=>{if(!(el instanceof HTMLElement)||mine.has(el.id)||/^(SCRIPT|STYLE|LINK|NOSCRIPT)$/.test(el.tagName)||el.dataset.acct)return false;
     const cs=getComputedStyle(el);if(cs.position!='fixed')return false;const r=el.getBoundingClientRect();

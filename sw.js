@@ -4,7 +4,7 @@
 const CACHE='echecs3d-v1';
 const FILES=['./','./index.html','./three.module.js','./peerjs.min.js','./favicon.svg','./apple-touch-icon.png','./icon-192.png','./icon-512.png','./icon-512-maskable.png','./manifest.webmanifest'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE&&k.startsWith('echecs3d-')).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 function timeout(ms,p){return new Promise((ok,ko)=>{const t=setTimeout(()=>ko(new Error('délai')),ms);p.then(v=>{clearTimeout(t);ok(v)},e=>{clearTimeout(t);ko(e)})})}
 self.addEventListener('fetch',e=>{
   const r=e.request;if(r.method!=='GET')return;
